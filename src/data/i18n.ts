@@ -18,11 +18,11 @@ export function buildRoutePath(page: PageKey, locale: Locale): string {
 
 export const PAGE_TITLES: Record<Locale, Record<PageKey, string>> = {
   zh: {
-    home: 'CodexHost — 在 Codex 里，调度所有编程 Agent',
+    home: 'CodexHost — Codex 级界面体验，真正好用的多 Agent 协作工作台',
     download: '下载 CodexHost — macOS · Windows · Linux · Android',
   },
   en: {
-    home: 'CodexHost — Orchestrate Every Coding Agent, Right Inside Codex',
+    home: 'CodexHost — Codex-Grade Interface for Multi-Agent Collaboration',
     download: 'Download CodexHost — macOS · Windows · Linux · Android',
   },
 };
@@ -53,10 +53,10 @@ export const COPY = {
       switchLang: 'English',
     },
     hero: {
-      releaseNote: '多机 Peer Hub 与跨 Agent 上下文交接',
-      title: '在 Codex 里，调度所有编程 Agent',
+      releaseNote: '多 Agent 群聊、跨 Agent 委派与多机互联',
+      title: 'Codex 级界面体验，真正好用的多 Agent 协作工作台',
       subtitle:
-        '把 19+ 编程 Agent 聚进同一工作台：互相派活、无损交接，跨电脑和手机随时掌控。',
+        '把 20+ 款编程 Agent 收进一个界面：并行委派、拉群协作、多机互联跨机派活，手机随时同步。',
       downloadOs: {
         macos: '下载 macOS 版',
         windows: '下载 Windows 版',
@@ -67,9 +67,10 @@ export const COPY = {
       metaWinLinux: 'Windows 和 Linux',
       metaMobile: '手机端',
       metaOpen: '开源免费',
-      moreAgents: '+6',
+      moreAgents: '+8',
       tabs: [
         { id: 'delegation', label: '多 Agent 委派' },
+        { id: 'groupchat', label: '多 Agent 群聊' },
         { id: 'standalone', label: '独立客户端' },
         { id: 'handoff', label: '上下文交接' },
         { id: 'multihost', label: '多机互联' },
@@ -84,14 +85,14 @@ export const COPY = {
     },
     collab: {
       eyebrow: '多 Agent 协作',
-      title: '它们不只并排，还能互相派活和接力',
-      lead: '主会话并行派发独立子任务，跑完自动回流结果，也支持无损交接上下文。',
+      title: '拉群协作、并行委派与无损交接',
+      lead: '把不同 Agent 与自定义角色拉进群聊协作，或打 # 并行派发独立子任务、跑完自动汇总回流。',
       bullets: [],
     },
     multiHost: {
-      eyebrow: '多机互联与跨节点委派',
-      title: '多机双向互通，跨节点互相派活',
-      lead: 'Mac、Linux 与 Windows 一键双向互联，不同机器上的 Agent 直接跨机委派并自动回流，手机随时审批与接力。',
+      eyebrow: '多机互联，跨机委派',
+      title: '多机互联，跨机委派',
+      lead: 'Mac、Linux 与 Windows 一键双向互通，不同机器上的不同 Agent 直接跨机派活并自动回流，手机随时审批与接管。',
       peerTitle: '',
       peerDesc: '',
       cards: [],
@@ -222,7 +223,7 @@ export const COPY = {
           {
             title: '解压安装包',
             desc: '解压下载的 .tar.gz 压缩包至常用目录：',
-            command: 'tar -xzf codexhost-0.27.0-linux-x64.tar.gz',
+            command: 'tar -xzf codexhost-0.37.2-linux-x64.tar.gz',
           },
           {
             title: '启动桌面或独立 Web 模式',
@@ -269,10 +270,10 @@ export const COPY = {
       switchLang: '中文',
     },
     hero: {
-      releaseNote: 'Peer Hub multi-machine & cross-agent handoff',
-      title: 'Orchestrate every coding agent, right inside Codex.',
+      releaseNote: 'Multi-agent group chats, delegation & cross-machine mesh',
+      title: 'Codex-grade interface. Multi-agent collaboration that just works.',
       subtitle:
-        'Unify 19+ coding agents in one workspace—delegate in parallel, hand off context cleanly, and stay in reach from any device.',
+        'Unify 20+ coding agents in one clean interface—parallel delegation, multi-agent group chats, and cross-machine dispatch synced across desktop, web, and mobile.',
       downloadOs: {
         macos: 'Download for macOS',
         windows: 'Download for Windows',
@@ -283,9 +284,10 @@ export const COPY = {
       metaWinLinux: 'Windows & Linux',
       metaMobile: 'Mobile',
       metaOpen: 'Open Source & Free',
-      moreAgents: '+6',
+      moreAgents: '+8',
       tabs: [
         { id: 'delegation', label: 'Delegation' },
+        { id: 'groupchat', label: 'Group Chats' },
         { id: 'standalone', label: 'Standalone App' },
         { id: 'handoff', label: 'Handoff' },
         { id: 'multihost', label: 'Multi-Host' },
@@ -300,8 +302,8 @@ export const COPY = {
     },
     collab: {
       eyebrow: 'Multi-Agent Collaboration',
-      title: 'Not just side by side—they delegate and relay.',
-      lead: 'Dispatch parallel child sessions, receive results automatically, or hand off context without losing a turn.',
+      title: 'Group chats, parallel delegation, and lossless handoff.',
+      lead: 'Team up multiple agents and custom roles in one Group Chat, or dispatch parallel child sessions with automatic report-back.',
       bullets: [],
     },
     multiHost: {
@@ -438,7 +440,7 @@ export const COPY = {
           {
             title: 'Extract the archive',
             desc: 'Unpack the .tar.gz bundle to your preferred directory:',
-            command: 'tar -xzf codexhost-0.27.0-linux-x64.tar.gz',
+            command: 'tar -xzf codexhost-0.37.2-linux-x64.tar.gz',
           },
           {
             title: 'Launch Desktop or Web daemon',

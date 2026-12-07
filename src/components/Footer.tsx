@@ -1,5 +1,5 @@
 import { buildRoutePath, COPY, type Locale } from '../data/i18n';
-import { GITHUB_DOCS_URL, GITHUB_RELEASES_URL, GITHUB_REPO_URL } from '../data/releases';
+import { GITHUB_RELEASES_URL, GITHUB_REPO_URL } from '../data/releases';
 import { CodexHostLogo } from './Icons';
 
 interface FooterProps {
@@ -46,14 +46,6 @@ export function Footer({ locale, onNavigate }: FooterProps) {
             className="hover:text-ink transition-colors"
           >
             {t.changelog}
-          </a>
-          <a
-            href={GITHUB_DOCS_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-ink transition-colors"
-          >
-            {t.docs}
           </a>
         </div>
       </div>

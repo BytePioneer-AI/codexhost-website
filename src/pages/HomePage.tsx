@@ -59,19 +59,24 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
           </a>
 
           {/* H1 — pure solid ink, zero gradient, clean natural mobile line break */}
-          <h1 className="mt-6 text-[32px] sm:text-[54px] lg:text-[60px] font-semibold tracking-[-0.035em] leading-[1.1] text-ink max-w-[920px] mx-auto [text-wrap:balance]">
+          <h1 className="mt-6 text-[30px] sm:text-[46px] lg:text-[52px] font-semibold tracking-[-0.035em] leading-[1.15] text-ink max-w-[980px] mx-auto [text-wrap:balance]">
             {locale === 'zh' ? (
               <>
-                <span className="whitespace-nowrap">在 Codex 里，</span>
-                <span className="whitespace-nowrap">调度所有编程 Agent</span>
+                <span className="sm:whitespace-nowrap">Codex 级界面体验，</span>
+                <br className="hidden sm:inline" />
+                <span className="sm:whitespace-nowrap">真正好用的多 Agent 协作工作台</span>
               </>
             ) : (
-              t.hero.title
+              <>
+                <span className="sm:whitespace-nowrap">Codex-grade interface.</span>
+                <br className="hidden sm:inline" />{' '}
+                <span className="sm:whitespace-nowrap">Multi-agent collaboration that just works.</span>
+              </>
             )}
           </h1>
 
-          {/* Subtitle — single crisp line on desktop */}
-          <p className="mt-5 text-[16px] sm:text-[17.5px] leading-[1.58] text-ink-secondary max-w-[700px] mx-auto [text-wrap:balance]">
+          {/* Subtitle — clean balanced line on desktop */}
+          <p className="mt-5 text-[16px] sm:text-[17.5px] leading-[1.58] text-ink-secondary max-w-[820px] mx-auto [text-wrap:balance]">
             {t.hero.subtitle}
           </p>
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { COPY, type Locale } from '../data/i18n';
 import { ThemedShot } from './ThemedShot';
 
-type ShowcaseTabId = 'delegation' | 'standalone' | 'handoff' | 'multihost' | 'native';
+type ShowcaseTabId = 'delegation' | 'groupchat' | 'standalone' | 'handoff' | 'multihost' | 'native';
 
 interface HeroShowcaseProps {
   locale: Locale;
@@ -20,10 +20,17 @@ const TAB_SHOTS: Record<
 > = {
   delegation: {
     shot: 'readme-hero',
-    altZh: 'CodexHost 桌面工作台与手机端实景：侧栏委派树与多 Agent 并行协作',
-    altEn: 'CodexHost desktop workbench and mobile companion with live multi-agent delegation',
-    captionZh: '原生工作台与手机端实时同步：侧栏委派树清晰呈现 Codex、Claude Code、Grok 并行子会话。',
-    captionEn: 'Desktop & mobile live-synced: inspect parallel Codex, Claude Code, and Grok child sessions in one sidebar tree.',
+    altZh: 'CodexHost 桌面工作台与手机端实时同步实景：多 Agent 群聊、侧栏委派树与并行协作',
+    altEn: 'CodexHost desktop workbench and synced mobile companion with group chats and live multi-agent delegation',
+    captionZh: 'Codex 级简洁界面与手机端实时同步：侧栏聚合多 Agent 群聊与委派树，清晰呈现 Antigravity、Claude Code、Codex 与 Grok 并行协作。',
+    captionEn: 'Codex-grade desktop & mobile synced live: manage group chats and parallel Antigravity, Claude Code, Codex, and Grok sessions in one sidebar.',
+  },
+  groupchat: {
+    shot: 'readme-feat-groupchat',
+    altZh: '多 Agent 协作群实景：Antigravity、Claude Code、Codex、自定义前端角色与 Grok 同群分工协作',
+    altEn: 'Multi-Agent Group Chat combining Antigravity, Claude Code, Codex, custom role personas, and Grok with shared memory and @mention relays',
+    captionZh: '多 Agent 群聊与自定义角色：把不同 Agent 和自定义角色拉进同一个群聊，共享记忆、明确职责边界，直接 @成员 接力。',
+    captionEn: 'Multi-Agent Group Chats & Custom Roles: pull different agents and custom personas into one room with shared memory and direct @mention relays.',
   },
   standalone: {
     shot: 'readme-ch-desktop',

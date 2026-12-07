@@ -1,6 +1,6 @@
 import { Sun, Moon } from 'lucide-react';
 import { buildRoutePath, COPY, type Locale, type PageKey } from '../data/i18n';
-import { GITHUB_DOCS_URL, GITHUB_REPO_URL } from '../data/releases';
+import { GITHUB_REPO_URL } from '../data/releases';
 import { CodexHostLogo, GitHubIcon } from './Icons';
 
 interface NavbarProps {
@@ -74,14 +74,6 @@ export function Navbar({
               className="hover:text-ink transition-colors"
             >
               {t.ecosystem}
-            </a>
-            <a
-              href={GITHUB_DOCS_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-ink transition-colors"
-            >
-              {t.docs}
             </a>
           </nav>
         </div>

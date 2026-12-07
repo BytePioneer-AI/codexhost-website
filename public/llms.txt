@@ -1,6 +1,6 @@
 # CodexHost
 
-> CodexHost is a free, open-source (LGPL-3.0), local-first workspace that unifies 18+ coding agents—including Codex, Claude Code, Pi, Grok, OpenCode, Cursor CLI, Antigravity, GitHub Copilot, DeepSeek, Qwen Code, Kimi Code, and Devin—inside one consistent interface across Desktop, Web, and Mobile.
+> CodexHost is a free, open-source (LGPL-3.0), local-first multi-agent workbench with a Codex-grade interface that unifies 20+ coding agents—including Codex, Claude Code, Antigravity, Grok, Pi, Cursor CLI, GitHub Copilot, DeepSeek, Qwen Code, Kimi Code, and Devin—across Desktop, Web, and Mobile.
 
 ## Official Links
 
@@ -15,8 +15,9 @@
 ## Core Capabilities
 
 - **One Host, Three Clients in Sync**: Use the lightweight standalone CodexHost Desktop app, enhance the official Codex Desktop client, or connect from Web / PWA / Android APK—all backed by the same local Host with real-time state sync.
-- **Cross-Agent Delegation & Context Handoff**: Dispatch parallel child tasks across different coding agents (e.g., Codex -> Claude Code, Pi, Grok) with automatic result flowback and lossless thread context handoff.
-- **Multi-Host Peer Hub & Mobile Control**: Manage macOS, Linux dev boxes, and Windows rigs from one sidebar and monitor or reply to sessions from your phone over LAN or a self-hosted Relay.
+- **Multi-Agent Group Chats & Custom Roles**: Pull different coding agents and custom role personas into one group chat with shared memory, clear ownership splits, and direct `@mention` relays.
+- **Cross-Agent Delegation & Context Handoff**: Dispatch parallel native child tasks across different coding agents with automatic result report-back and lossless thread context handoff.
+- **Multi-Machine Mesh & Mobile Control**: Link macOS, Linux dev boxes, and Windows rigs in one click so different agents on different machines delegate directly to each other, and monitor or reply from your phone over LAN, Tailscale, or a self-hosted Relay.
 - **Native Protocols & Local Credentials**: Drives each agent's native CLI/runtime directly on your machine—preserving diff review, git worktree isolation, Plan Mode, approvals, background terminals, and existing local credentials with zero third-party proxy.
 
 ## Supported Platforms & Installation
