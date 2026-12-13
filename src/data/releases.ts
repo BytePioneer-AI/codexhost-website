@@ -7,8 +7,13 @@ export const GITHUB_REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 export const GITHUB_RELEASES_URL = `${GITHUB_REPO_URL}/releases`;
 export const GITHUB_DOCS_URL = `${GITHUB_REPO_URL}/tree/main/docs`;
 
-/** Optional mirror/CDN prefix for release binaries. Keep empty to serve from GitHub Releases. */
-export const CDN_BASE_URL: string = '';
+/**
+ * Counting and region-aware 302 download gateway (`ext-stats.chost.dev/dl/<tag>/<asset>`).
+ * Routes overseas visitors to GitHub Releases and mainland China visitors to the official CNB
+ * mirror automatically once the asset is available on CNB, with automatic GitHub fallback.
+ */
+export const CDN_BASE_URL: string = 'https://ext-stats.chost.dev/dl';
+export const CNB_MANIFEST_URL = `https://cnb.cool/${REPO_OWNER}/${REPO_NAME}/-/releases/latest/download/release-manifest.json`;
 
 export const FALLBACK_VERSION = '0.37.2';
 export const FALLBACK_STARS = '3.5k';
@@ -130,16 +135,59 @@ export function formatStars(count: number): string {
   return String(count);
 }
 
+const ASSET_MATCHERS: Array<[string, RegExp]> = [
+  ['macos-arm64', /macos-arm64\.dmg$/i],
+  ['macos-x64', /macos-x64\.dmg$/i],
+  ['windows-x64', /windows-x64\.exe$/i],
+  ['windows-arm64', /windows-arm64\.exe$/i],
+  ['linux-x64', /linux-x64\.tar\.gz$/i],
+  ['linux-arm64', /linux-arm64\.tar\.gz$/i],
+  ['android', /android\.apk$/i],
+];
+
+function applyDiscoveredAssets(
+  target: ReleaseInfo,
+  assets: Array<{ name: string; size?: number; browser_download_url?: string }>,
+): void {
+  for (const [id, regex] of ASSET_MATCHERS) {
+    const matched = assets.find((a) => typeof a?.name === 'string' && regex.test(a.name));
+    if (matched && target.assets[id]) {
+      target.assets[id] = {
+        ...target.assets[id],
+        filename: matched.name,
+        size: (typeof matched.size === 'number' ? formatBytes(matched.size) : '') || target.assets[id].size,
+        url: CDN_BASE_URL
+          ? buildAssetUrl(target.tag, matched.name)
+          : matched.browser_download_url || buildAssetUrl(target.tag, matched.name),
+      };
+    }
+  }
+}
+
+async function fetchWithTimeout(input: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    globalThis.clearTimeout(timer);
+  }
+}
+
 export async function fetchLiveRelease(): Promise<ReleaseInfo> {
   const fallback = buildFallbackRelease();
   try {
     const [relRes, repoRes] = await Promise.allSettled([
-      fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`, {
-        headers: { Accept: 'application/vnd.github+json' },
-      }),
-      fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`, {
-        headers: { Accept: 'application/vnd.github+json' },
-      }),
+      fetchWithTimeout(
+        `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`,
+        { headers: { Accept: 'application/vnd.github+json' } },
+        4500,
+      ),
+      fetchWithTimeout(
+        `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`,
+        { headers: { Accept: 'application/vnd.github+json' } },
+        4500,
+      ),
     ]);
 
     let starsLabel = fallback.starsLabel;
@@ -163,31 +211,43 @@ export async function fetchLiveRelease(): Promise<ReleaseInfo> {
         next.publishedAt = relJson.published_at || '';
 
         if (Array.isArray(relJson.assets)) {
-          const matchers: Array<[string, RegExp]> = [
-            ['macos-arm64', /macos-arm64\.dmg$/i],
-            ['macos-x64', /macos-x64\.dmg$/i],
-            ['windows-x64', /windows-x64\.exe$/i],
-            ['windows-arm64', /windows-arm64\.exe$/i],
-            ['linux-x64', /linux-x64\.tar\.gz$/i],
-            ['linux-arm64', /linux-arm64\.tar\.gz$/i],
-            ['android', /android\.apk$/i],
-          ];
-          for (const [id, regex] of matchers) {
-            const matched = relJson.assets.find((a) => regex.test(a.name));
-            if (matched && next.assets[id]) {
-              next.assets[id] = {
-                ...next.assets[id],
-                filename: matched.name,
-                size: formatBytes(matched.size) || next.assets[id].size,
-                url: CDN_BASE_URL
-                  ? buildAssetUrl(next.tag, matched.name)
-                  : matched.browser_download_url,
-              };
-            }
-          }
+          applyDiscoveredAssets(next, relJson.assets);
         }
         return next;
       }
+    }
+
+    // Fallback to CNB release-manifest.json when GitHub API is unreachable or rate-limited.
+    try {
+      const cnbRes = await fetchWithTimeout(
+        CNB_MANIFEST_URL,
+        { headers: { Accept: 'application/json' } },
+        4000,
+      );
+      if (cnbRes.ok) {
+        const manifest = (await cnbRes.json()) as {
+          schemaVersion?: number;
+          tagName?: string;
+          publishedAt?: string;
+          prerelease?: boolean;
+          assets?: Array<{ name: string; size: number }>;
+        };
+        if (
+          manifest.schemaVersion === 1 &&
+          !manifest.prerelease &&
+          typeof manifest.tagName === 'string' &&
+          manifest.tagName.trim()
+        ) {
+          const next = buildFallbackRelease(manifest.tagName.trim(), starsLabel);
+          next.publishedAt = typeof manifest.publishedAt === 'string' ? manifest.publishedAt : '';
+          if (Array.isArray(manifest.assets)) {
+            applyDiscoveredAssets(next, manifest.assets);
+          }
+          return next;
+        }
+      }
+    } catch {
+      // Ignore CNB manifest errors while mirror is empty or unreachable.
     }
 
     return { ...fallback, starsLabel };
