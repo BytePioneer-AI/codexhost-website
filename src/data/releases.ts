@@ -13,9 +13,9 @@ export const GITHUB_DOCS_URL = `${GITHUB_REPO_URL}/tree/main/docs`;
  * mirror automatically once the asset is available on CNB, with automatic GitHub fallback.
  */
 export const CDN_BASE_URL: string = 'https://ext-stats.chost.dev/dl';
-export const CNB_MANIFEST_URL = `https://cnb.cool/${REPO_OWNER}/${REPO_NAME}/-/releases/latest/download/release-manifest.json`;
+export const LATEST_RELEASE_API_URL = 'https://ext-stats.chost.dev/release/latest.json';
 
-export const FALLBACK_VERSION = '0.37.2';
+export const FALLBACK_VERSION = '0.46.0';
 export const FALLBACK_STARS = '3.5k';
 
 export interface DownloadAsset {
@@ -58,42 +58,42 @@ export function buildFallbackRelease(version = FALLBACK_VERSION, starsLabel = FA
       os: 'macos',
       arch: 'arm64',
       filename: `codexhost-${cleanVer}-macos-arm64.dmg`,
-      size: '64.4 MB',
+      size: '69.6 MB',
     },
     {
       id: 'macos-x64',
       os: 'macos',
       arch: 'x64',
       filename: `codexhost-${cleanVer}-macos-x64.dmg`,
-      size: '66.8 MB',
+      size: '72.0 MB',
     },
     {
       id: 'windows-x64',
       os: 'windows',
       arch: 'x64',
       filename: `codexhost-${cleanVer}-windows-x64.exe`,
-      size: '39.1 MB',
+      size: '48.3 MB',
     },
     {
       id: 'windows-arm64',
       os: 'windows',
       arch: 'arm64',
       filename: `codexhost-${cleanVer}-windows-arm64.exe`,
-      size: '36.2 MB',
+      size: '45.4 MB',
     },
     {
       id: 'linux-x64',
       os: 'linux',
       arch: 'x64',
       filename: `codexhost-${cleanVer}-linux-x64.tar.gz`,
-      size: '65.9 MB',
+      size: '68.5 MB',
     },
     {
       id: 'linux-arm64',
       os: 'linux',
       arch: 'arm64',
       filename: `codexhost-${cleanVer}-linux-arm64.tar.gz`,
-      size: '65.6 MB',
+      size: '68.1 MB',
     },
     {
       id: 'android',
@@ -176,6 +176,48 @@ async function fetchWithTimeout(input: string, init: RequestInit, timeoutMs: num
 
 export async function fetchLiveRelease(): Promise<ReleaseInfo> {
   const fallback = buildFallbackRelease();
+
+  // Primary: Cloudflare Worker aggregator (CORS-safe, dual GitHub+CNB SemVer merge, edge cached).
+  try {
+    const gatewayRes = await fetchWithTimeout(
+      LATEST_RELEASE_API_URL,
+      { headers: { Accept: 'application/json' } },
+      4500,
+    );
+    if (gatewayRes.ok) {
+      const payload = (await gatewayRes.json()) as {
+        schemaVersion?: number;
+        tagName?: string;
+        publishedAt?: string;
+        releaseUrl?: string;
+        starsCount?: number;
+        assets?: Array<{ name: string; size: number }>;
+      };
+      if (
+        payload.schemaVersion === 1 &&
+        typeof payload.tagName === 'string' &&
+        payload.tagName.trim()
+      ) {
+        const starsLabel =
+          typeof payload.starsCount === 'number' && payload.starsCount > 0
+            ? formatStars(payload.starsCount)
+            : fallback.starsLabel;
+        const next = buildFallbackRelease(payload.tagName.trim(), starsLabel);
+        next.releaseUrl =
+          typeof payload.releaseUrl === 'string' && payload.releaseUrl
+            ? payload.releaseUrl
+            : next.releaseUrl;
+        next.publishedAt = typeof payload.publishedAt === 'string' ? payload.publishedAt : '';
+        if (Array.isArray(payload.assets)) {
+          applyDiscoveredAssets(next, payload.assets);
+        }
+        return next;
+      }
+    }
+  } catch {
+    // Fall back to GitHub API below if ext-stats gateway is temporarily unreachable.
+  }
+
   try {
     const [relRes, repoRes] = await Promise.allSettled([
       fetchWithTimeout(
@@ -215,39 +257,6 @@ export async function fetchLiveRelease(): Promise<ReleaseInfo> {
         }
         return next;
       }
-    }
-
-    // Fallback to CNB release-manifest.json when GitHub API is unreachable or rate-limited.
-    try {
-      const cnbRes = await fetchWithTimeout(
-        CNB_MANIFEST_URL,
-        { headers: { Accept: 'application/json' } },
-        4000,
-      );
-      if (cnbRes.ok) {
-        const manifest = (await cnbRes.json()) as {
-          schemaVersion?: number;
-          tagName?: string;
-          publishedAt?: string;
-          prerelease?: boolean;
-          assets?: Array<{ name: string; size: number }>;
-        };
-        if (
-          manifest.schemaVersion === 1 &&
-          !manifest.prerelease &&
-          typeof manifest.tagName === 'string' &&
-          manifest.tagName.trim()
-        ) {
-          const next = buildFallbackRelease(manifest.tagName.trim(), starsLabel);
-          next.publishedAt = typeof manifest.publishedAt === 'string' ? manifest.publishedAt : '';
-          if (Array.isArray(manifest.assets)) {
-            applyDiscoveredAssets(next, manifest.assets);
-          }
-          return next;
-        }
-      }
-    } catch {
-      // Ignore CNB manifest errors while mirror is empty or unreachable.
     }
 
     return { ...fallback, starsLabel };
