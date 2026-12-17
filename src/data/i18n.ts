@@ -223,7 +223,7 @@ export const COPY = {
           {
             title: '解压安装包',
             desc: '解压下载的 .tar.gz 压缩包至常用目录：',
-            command: 'tar -xzf codexhost-0.37.2-linux-x64.tar.gz',
+            command: 'tar -xzf {{LINUX_TARBALL}}',
           },
           {
             title: '启动桌面或独立 Web 模式',
@@ -440,7 +440,7 @@ export const COPY = {
           {
             title: 'Extract the archive',
             desc: 'Unpack the .tar.gz bundle to your preferred directory:',
-            command: 'tar -xzf codexhost-0.37.2-linux-x64.tar.gz',
+            command: 'tar -xzf {{LINUX_TARBALL}}',
           },
           {
             title: 'Launch Desktop or Web daemon',

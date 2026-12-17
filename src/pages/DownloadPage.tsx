@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { COPY, type Locale } from '../data/i18n';
 import {
-  GITHUB_RELEASES_URL,
   type ArchKey,
   type OsKey,
   type ReleaseInfo,
@@ -233,9 +232,12 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
 
               <ol className="divide-y divide-hairline">
                 {steps.map((step, index) => {
+                  const linuxTarball =
+                    release.assets[`linux-${currentArch}`]?.filename ||
+                    release.assets['linux-x64'].filename;
                   const dynamicCommand =
                     'command' in step && step.command
-                      ? step.command.replace(/0\.\d+\.\d+/, release.version)
+                      ? step.command.replace('{{LINUX_TARBALL}}', linuxTarball)
                       : undefined;
                   return (
                     <li
@@ -275,7 +277,7 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
               {t.allTitle}
             </h2>
             <a
-              href={GITHUB_RELEASES_URL}
+              href={release.releaseUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-[13.5px] text-ink-secondary hover:text-ink transition-colors"

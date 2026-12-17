@@ -9,6 +9,24 @@
       "permanent": false
     }
   ],
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/page?route=/"
+    },
+    {
+      "source": "/en",
+      "destination": "/api/page?route=/en"
+    },
+    {
+      "source": "/download",
+      "destination": "/api/page?route=/download"
+    },
+    {
+      "source": "/en/download",
+      "destination": "/api/page?route=/en/download"
+    }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

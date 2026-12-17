@@ -6,3 +6,4 @@ dist/
 .env
 .env.*
 dist-ssr
+api/_generated-pages.mjs

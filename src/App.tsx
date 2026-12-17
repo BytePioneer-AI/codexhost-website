@@ -11,9 +11,9 @@ import {
   type PageKey,
 } from './data/i18n';
 import {
-  buildFallbackRelease,
   detectVisitorOs,
   fetchLiveRelease,
+  getInitialRelease,
   type ArchKey,
   type OsKey,
   type ReleaseInfo,
@@ -22,9 +22,10 @@ import {
 interface AppProps {
   initialPathname?: string;
   initialLocale?: Locale;
+  initialRelease?: ReleaseInfo;
 }
 
-export function App({ initialPathname, initialLocale }: AppProps = {}) {
+export function App({ initialPathname, initialLocale, initialRelease }: AppProps = {}) {
   const initialRoute = parseRoute(
     initialPathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/'),
   );
@@ -34,7 +35,7 @@ export function App({ initialPathname, initialLocale }: AppProps = {}) {
     initialLocale ?? (initialRoute.pathLocale ?? 'zh'),
   );
   const [dark, setDark] = useState<boolean>(false);
-  const [release, setRelease] = useState<ReleaseInfo>(() => buildFallbackRelease());
+  const [release, setRelease] = useState<ReleaseInfo>(() => initialRelease ?? getInitialRelease());
   const [visitorOs, setVisitorOs] = useState<{ os: OsKey; arch: ArchKey }>({
     os: 'macos',
     arch: 'arm64',
@@ -92,12 +93,14 @@ export function App({ initialPathname, initialLocale }: AppProps = {}) {
 
   useEffect(() => {
     let active = true;
-    fetchLiveRelease().then((live) => {
+    fetchLiveRelease(release).then((live) => {
       if (active) setRelease(live);
     });
     return () => {
       active = false;
     };
+    // Run once on mount; `release` holds the SSR-injected or initial snapshot for downgrade protection.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
