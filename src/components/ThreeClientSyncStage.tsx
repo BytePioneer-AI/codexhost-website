@@ -147,7 +147,7 @@ export function ThreeClientSyncStage({ locale }: ThreeClientSyncStageProps) {
       const gr = gradRefs.current[i];
       const tr = trackRefs.current[i];
       const L = lensRef.current[i];
-      if (!g || !c || !gr || !tr) return;
+      if (!g || !c || !gr || !tr || !L || L <= 0 || !tr.getAttribute('d')) return;
       if (op <= 0.01 || Math.abs(headF - tailF) < 0.01) {
         g.style.opacity = '0';
         c.style.opacity = '0';
@@ -319,7 +319,7 @@ export function ThreeClientSyncStage({ locale }: ThreeClientSyncStageProps) {
       title: zh ? 'Web 与手机端' : 'Web & Mobile',
       tag: zh ? '随时随地' : 'Anywhere',
       desc: zh ? '浏览器、Android 与 iOS 实时接管' : 'Browser, Android & iOS live takeover',
-      icon: <Globe className="w-[18px] h-[18px] text-[#1e6b61] dark:text-[#30b09e]" strokeWidth={1.8} />,
+      icon: <Globe className="w-[18px] h-[18px] text-brand-teal" strokeWidth={1.8} />,
     },
   ];
 
@@ -349,7 +349,7 @@ export function ThreeClientSyncStage({ locale }: ThreeClientSyncStageProps) {
               onClick={() => startRelay(idx)}
               className={`group text-left rounded-[14px] border p-5 transition-all duration-200 cursor-pointer ${
                 isSynced || isHovered
-                  ? 'border-[#1e6b61]/45 dark:border-[#30b09e]/50 bg-[#f6fbfa] dark:bg-[#141d1c] -translate-y-0.5 shadow-[0_10px_28px_-16px_rgba(30,107,97,0.28)]'
+                  ? 'border-brand-teal/55 bg-surface-card -translate-y-0.5 shadow-[0_12px_28px_-16px_rgba(26,143,125,0.28)] dark:shadow-[0_14px_32px_-16px_rgba(46,196,174,0.22)]'
                   : 'border-hairline bg-surface-card hover:border-hairline-strong'
               }`}
             >
@@ -393,15 +393,15 @@ export function ThreeClientSyncStage({ locale }: ThreeClientSyncStageProps) {
             const st = hovered === -1 ? 'idle' : hovered === i ? 'active' : 'peer';
             const hoverStroke =
               st === 'active'
-                ? 'stroke-[#1e6b61]/60 dark:stroke-[#5ce0cb]/70'
+                ? 'stroke-[#1a8f7d]/60 dark:stroke-[#2ec4ae]/70'
                 : st === 'peer'
-                  ? 'stroke-[#1e6b61]/25 dark:stroke-[#30b09e]/30'
+                  ? 'stroke-[#1a8f7d]/25 dark:stroke-[#2ec4ae]/30'
                   : 'stroke-transparent';
             const portStyle =
               st === 'active'
-                ? 'fill-[#1e6b61] stroke-[#1e6b61] dark:fill-[#30b09e] dark:stroke-[#30b09e]'
+                ? 'fill-[#1a8f7d] stroke-[#1a8f7d] dark:fill-[#2ec4ae] dark:stroke-[#2ec4ae]'
                 : st === 'peer'
-                  ? 'fill-surface-card stroke-[#1e6b61] dark:stroke-[#30b09e]'
+                  ? 'fill-surface-card stroke-[#1a8f7d] dark:stroke-[#2ec4ae]'
                   : 'fill-surface-card stroke-black/20 dark:stroke-white/20';
 
             return (
@@ -413,7 +413,7 @@ export function ThreeClientSyncStage({ locale }: ThreeClientSyncStageProps) {
                   fill="none"
                   strokeWidth="1.2"
                   strokeLinecap="round"
-                  className="stroke-black/[0.10] dark:stroke-white/[0.11]"
+                  className="stroke-black/[0.10] dark:stroke-white/[0.19]"
                 />
                 <path
                   ref={(el) => {
@@ -451,7 +451,7 @@ export function ThreeClientSyncStage({ locale }: ThreeClientSyncStageProps) {
                   r="3.5"
                   fill="none"
                   strokeWidth="1.25"
-                  className="stroke-[#1e6b61] dark:stroke-[#30b09e]"
+                  className="stroke-[#1a8f7d] dark:stroke-[#2ec4ae]"
                   style={{ opacity: 0 }}
                 />
                 <circle
@@ -478,12 +478,12 @@ export function ThreeClientSyncStage({ locale }: ThreeClientSyncStageProps) {
         <div
           className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-full border bg-surface-card transition-all duration-200 ${
             hubPulsing
-              ? 'border-[#1e6b61]/55 dark:border-[#30b09e]/60 shadow-[0_0_0_5px_rgba(30,107,97,0.10)] dark:shadow-[0_0_0_5px_rgba(48,176,158,0.14)]'
+              ? 'border-brand-teal/55 shadow-[0_0_0_5px_rgba(26,143,125,0.11)] dark:shadow-[0_0_0_5px_rgba(46,196,174,0.14)]'
               : 'border-hairline-strong shadow-subtle'
           }`}
         >
-          <span className="w-3.5 h-3.5 rounded-full bg-[#1e6b61]/15 dark:bg-[#30b09e]/20 flex items-center justify-center shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#1e6b61] dark:bg-[#30b09e]" />
+          <span className="w-3.5 h-3.5 rounded-full bg-brand-teal/15 flex items-center justify-center shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
           </span>
           <span className="text-[13px] font-semibold text-ink tracking-[-0.01em]">Host</span>
           <span className="w-px h-3 bg-hairline-strong" aria-hidden="true" />

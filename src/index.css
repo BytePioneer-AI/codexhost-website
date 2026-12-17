@@ -3,37 +3,69 @@
 @tailwind utilities;
 
 :root {
-  --canvas: #ffffff;
-  --canvas-subtle: #f8f8f7;
+  --canvas-rgb: 247 249 251;
+  --canvas-subtle-rgb: 239 243 247;
+  --surface-card-rgb: 255 255 255;
+  --surface-muted-rgb: 232 238 244;
+  --ink-rgb: 11 22 35;
+  --ink-secondary-rgb: 71 88 107;
+  --ink-muted-rgb: 107 125 144;
+  --cta-bg-rgb: 11 22 35;
+  --cta-ink-rgb: 255 255 255;
+  --cta-hover-rgb: 22 38 58;
+  --brand-teal-rgb: 26 143 125;
+  --brand-amber-rgb: 200 138 75;
+
+  --canvas: #f7f9fb;
+  --canvas-subtle: #eff3f7;
   --surface-card: #ffffff;
-  --surface-muted: #f3f3f1;
-  --hairline: rgba(0, 0, 0, 0.08);
-  --hairline-strong: rgba(0, 0, 0, 0.14);
-  --ink: #111111;
-  --ink-secondary: #555555;
-  --ink-muted: #666666;
-  --cta-bg: #111111;
+  --surface-muted: #e8eef4;
+  --surface-glass: rgba(255, 255, 255, 0.82);
+  --hairline: rgba(11, 22, 35, 0.08);
+  --hairline-strong: rgba(11, 22, 35, 0.14);
+  --ink: #0b1623;
+  --ink-secondary: #47586b;
+  --ink-muted: #6b7d90;
+  --cta-bg: #0b1623;
   --cta-ink: #ffffff;
-  --cta-hover: #2a2a2a;
-  --sync-accent: #1e6b61;
-  --sync-bright: #2a9284;
+  --cta-hover: #16263a;
+  --brand-teal: #1a8f7d;
+  --brand-amber: #c88a4b;
+  --sync-accent: #1a8f7d;
+  --sync-bright: #28b49e;
 }
 
 .dark {
-  --canvas: #0a0a0a;
-  --canvas-subtle: #111111;
-  --surface-card: #141414;
-  --surface-muted: #1c1c1c;
-  --hairline: rgba(255, 255, 255, 0.09);
-  --hairline-strong: rgba(255, 255, 255, 0.16);
-  --ink: #f5f5f5;
-  --ink-secondary: #a3a3a3;
-  --ink-muted: #969696;
-  --cta-bg: #f5f5f5;
-  --cta-ink: #0a0a0a;
-  --cta-hover: #dcdcdc;
-  --sync-accent: #30b09e;
-  --sync-bright: #5ce0cb;
+  --canvas-rgb: 17 20 27;
+  --canvas-subtle-rgb: 22 26 36;
+  --surface-card-rgb: 27 32 44;
+  --surface-muted-rgb: 34 40 54;
+  --ink-rgb: 245 247 250;
+  --ink-secondary-rgb: 186 196 212;
+  --ink-muted-rgb: 142 155 176;
+  --cta-bg-rgb: 245 247 250;
+  --cta-ink-rgb: 17 20 27;
+  --cta-hover-rgb: 255 255 255;
+  --brand-teal-rgb: 54 211 188;
+  --brand-amber-rgb: 224 174 120;
+
+  --canvas: #11141b;
+  --canvas-subtle: #161a24;
+  --surface-card: #1b202c;
+  --surface-muted: #222836;
+  --surface-glass: rgba(24, 29, 39, 0.8);
+  --hairline: rgba(240, 246, 252, 0.12);
+  --hairline-strong: rgba(240, 246, 252, 0.21);
+  --ink: #f5f7fa;
+  --ink-secondary: #bac4d4;
+  --ink-muted: #8e9bb0;
+  --cta-bg: #f5f7fa;
+  --cta-ink: #11141b;
+  --cta-hover: #ffffff;
+  --brand-teal: #36d3bc;
+  --brand-amber: #e0ae78;
+  --sync-accent: #36d3bc;
+  --sync-bright: #68ead6;
 }
 
 @layer base {
@@ -48,70 +80,344 @@
     margin: 0;
     background-color: var(--canvas);
     color: var(--ink);
-    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC",
-      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-family: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
     overflow-x: hidden;
   }
 
   button:focus-visible,
   a:focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--brand-teal);
     outline-offset: 2px;
   }
+
+  /* Optical CJK tracking calibration — keeps Chinese display headlines tight without crowding */
+  html:lang(zh) h1,
+  html:lang(zh) h2 {
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* Silky cross-dissolve for Light <-> Dark & Locale transitions (View Transitions API + CSS fallback) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  mix-blend-mode: normal;
+}
+
+@keyframes softFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hero-caption-fade {
+  animation: softFadeIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-backdrop-in {
+  animation: modalBackdropIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-panel-in {
+  animation: modalPanelIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+
+  .hero-caption-fade,
+  .modal-backdrop-in,
+  .modal-panel-in {
+    animation: none !important;
+  }
+}
+
+html.theme-switching,
+html.theme-switching body,
+html.theme-switching section,
+html.theme-switching header,
+html.theme-switching footer,
+html.theme-switching a,
+html.theme-switching button {
+  transition:
+    background-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Harbor Hero atmospheric stage & refined architectural framing */
+.hero-harbor-stage {
+  background-color: var(--canvas);
+}
+
+.hero-art-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 58%,
+    rgba(0, 0, 0, 0.55) 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 58%,
+    rgba(0, 0, 0, 0.55) 78%,
+    transparent 100%
+  );
+}
+
+/* Full-bleed chapter illustration vertical feathering — zero rectangular box edges */
+.chapter-art-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.72) 12%,
+    #000 22%,
+    #000 78%,
+    rgba(0, 0, 0, 0.65) 89%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.72) 12%,
+    #000 22%,
+    #000 78%,
+    rgba(0, 0, 0, 0.65) 89%,
+    transparent 100%
+  );
+}
+
+/* Four-edge soft feathering for compact panoramic chapter bands (zero hard edges on wide screens) */
+.chapter-band-4edge {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  -webkit-mask-composite: destination-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Gentle dark-mode luminance lift so nocturnal watercolor illustrations stay luminous and crisp */
+.dark .hero-art-mask img,
+.dark .chapter-band-4edge img,
+.dark .closing-art-mask img {
+  filter: brightness(1.12) contrast(1.03);
+}
+
+/* Closing harbor finale feathering — melts seamlessly from FAQ above into Footer below */
+.closing-art-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.6) 14%,
+    #000 28%,
+    #000 88%,
+    rgba(0, 0, 0, 0.45) 96%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.6) 14%,
+    #000 28%,
+    #000 88%,
+    rgba(0, 0, 0, 0.45) 96%,
+    transparent 100%
+  );
+}
+
+/* Invisible radial halo behind text over watercolor art — crisp legibility with zero hard box */
+.art-text-halo {
+  position: relative;
+}
+
+.art-text-halo::before {
+  content: "";
+  position: absolute;
+  inset: -44px -68px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgba(247, 249, 251, 0.88) 0%,
+    rgba(247, 249, 251, 0.62) 52%,
+    rgba(247, 249, 251, 0) 100%
+  );
+}
+
+.dark .art-text-halo::before {
+  background: radial-gradient(
+    closest-side,
+    rgba(17, 20, 27, 0.8) 0%,
+    rgba(17, 20, 27, 0.48) 54%,
+    rgba(17, 20, 27, 0) 100%
+  );
+}
+
+/* Smoothly feathered 96px architectural section band — zero harsh seam lines */
+.section-band {
+  background: linear-gradient(
+    180deg,
+    var(--canvas) 0%,
+    var(--canvas-subtle) 96px,
+    var(--canvas-subtle) calc(100% - 96px),
+    var(--canvas) 100%
+  );
+}
+
+/* Precision engineering Bento cards (used exclusively for code-rendered UI micro-widgets) */
+.bento-card {
+  position: relative;
+  border-radius: 16px;
+  background-color: var(--surface-card);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 1px 2px rgba(11, 22, 35, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bento-card:hover {
+  border-color: var(--hairline-strong);
+  box-shadow: 0 12px 32px -20px rgba(11, 22, 35, 0.14);
+}
+
+.dark .bento-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+}
+
+.dark .bento-card:hover {
+  border-color: var(--hairline-strong);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 20px 44px -26px rgba(0, 0, 0, 0.72);
+}
+
+.hero-pill-glass {
+  background-color: rgba(255, 255, 255, 0.84);
+  border: 0;
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  box-shadow:
+    0 0 0 0.5px rgba(11, 22, 35, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 8px -4px rgba(11, 22, 35, 0.08);
+}
+
+.hero-pill-glass:hover {
+  background-color: #ffffff;
+  box-shadow:
+    0 0 0 0.5px rgba(11, 22, 35, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 4px 12px -4px rgba(11, 22, 35, 0.12);
+}
+
+.dark .hero-pill-glass {
+  background-color: rgba(20, 24, 32, 0.76);
+  border: 0;
+  box-shadow:
+    0 0 0 0.5px rgba(240, 246, 252, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 4px 14px -6px rgba(0, 0, 0, 0.5);
+}
+
+.dark .hero-pill-glass:hover {
+  background-color: rgba(28, 33, 44, 0.88);
+  box-shadow:
+    0 0 0 0.5px rgba(240, 246, 252, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 6px 18px -6px rgba(0, 0, 0, 0.65);
 }
 
 .showcase-frame {
   background-color: var(--surface-card);
-  border: 1px solid rgba(0, 0, 0, 0.09);
+  border: 0;
   border-radius: 14px;
   box-shadow:
-    0 0 0 5px #f7f7f6,
-    0 0 0 6px rgba(0, 0, 0, 0.06);
+    0 0 0 0.5px rgba(11, 22, 35, 0.12),
+    0 24px 64px -24px rgba(11, 22, 35, 0.16),
+    0 4px 16px -6px rgba(11, 22, 35, 0.06);
 }
 
 .dark .showcase-frame {
-  border-color: rgba(255, 255, 255, 0.1);
+  background-color: #0e1015;
   box-shadow:
-    0 0 0 5px #161616,
-    0 0 0 6px rgba(255, 255, 255, 0.07);
+    0 0 0 0.5px rgba(240, 246, 252, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 32px 96px -24px rgba(0, 0, 0, 0.85);
 }
 
 .showcase-frame-hero {
-  box-shadow:
-    0 0 0 5px #f7f7f6,
-    0 0 0 6px rgba(0, 0, 0, 0.06),
-    0 24px 60px -20px rgba(0, 0, 0, 0.09);
+  border-radius: 16px;
 }
 
 .dark .showcase-frame-hero {
   box-shadow:
-    0 0 0 5px #161616,
-    0 0 0 6px rgba(255, 255, 255, 0.07),
-    0 24px 60px -20px rgba(0, 0, 0, 0.45);
+    0 1px 0 rgba(255, 255, 255, 0.07) inset,
+    0 40px 110px -24px rgba(0, 0, 0, 0.92);
 }
 
 
 /* ================= Multi-Agent 1 -> 4 -> 1 Delegation Flow Stage ================= */
 :root {
-  --dlg-accent: #0b75d1;
-  --dlg-accent-soft: rgba(11, 117, 209, 0.11);
-  --dlg-accent-lit: rgba(11, 117, 209, 0.36);
-  --dlg-track: rgba(13, 13, 13, 0.11);
+  --dlg-accent: #1a8f7d;
+  --dlg-accent-soft: rgba(26, 143, 125, 0.11);
+  --dlg-accent-lit: rgba(26, 143, 125, 0.38);
+  --dlg-track: rgba(11, 22, 35, 0.1);
   --dlg-dot-claude: #c96a46;
   --dlg-dot-codex: #27272a;
-  --dlg-dot-agy: #2563eb;
-  --dlg-dot-pi: #2b8a6e;
+  --dlg-dot-agy: #3b82f6;
+  --dlg-dot-pi: #1a8f7d;
 }
 
 .dark {
-  --dlg-accent: #66aaf9;
-  --dlg-accent-soft: rgba(102, 170, 249, 0.15);
-  --dlg-accent-lit: rgba(102, 170, 249, 0.44);
-  --dlg-track: rgba(255, 255, 255, 0.12);
-  --dlg-dot-claude: #e28d6b;
-  --dlg-dot-codex: #d4d4d8;
-  --dlg-dot-agy: #60a5fa;
-  --dlg-dot-pi: #4eb897;
+  --dlg-accent: #36d3bc;
+  --dlg-accent-soft: rgba(54, 211, 188, 0.17);
+  --dlg-accent-lit: rgba(54, 211, 188, 0.52);
+  --dlg-track: rgba(240, 246, 252, 0.19);
+  --dlg-dot-claude: #e89674;
+  --dlg-dot-codex: #e4e4e7;
+  --dlg-dot-agy: #70b0ff;
+  --dlg-dot-pi: #36d3bc;
 }
 
 .dlg-stage {
@@ -500,14 +806,14 @@
 }
 
 .dlg-res {
-  opacity: 0.48;
+  opacity: 0.72;
   transition: opacity 0.4s ease;
   cursor: default;
   min-width: 0;
 }
 
 .dlg-res.is-running {
-  opacity: 0.68;
+  opacity: 0.88;
 }
 
 .dlg-res.is-returned {
@@ -761,17 +1067,17 @@
 
 /* ================= Multi-Host -> Peer Hub -> Mobile Live Stage ================= */
 :root {
-  --mh-accent: #15805a;
-  --mh-accent-soft: rgba(21, 128, 90, 0.12);
-  --mh-accent-lit: rgba(21, 128, 90, 0.42);
-  --mh-track: rgba(13, 13, 13, 0.11);
+  --mh-accent: #1a8f7d;
+  --mh-accent-soft: rgba(26, 143, 125, 0.11);
+  --mh-accent-lit: rgba(26, 143, 125, 0.4);
+  --mh-track: rgba(11, 22, 35, 0.1);
 }
 
 .dark {
-  --mh-accent: #34d399;
-  --mh-accent-soft: rgba(52, 211, 153, 0.16);
-  --mh-accent-lit: rgba(52, 211, 153, 0.46);
-  --mh-track: rgba(255, 255, 255, 0.12);
+  --mh-accent: #36d3bc;
+  --mh-accent-soft: rgba(54, 211, 188, 0.17);
+  --mh-accent-lit: rgba(54, 211, 188, 0.52);
+  --mh-track: rgba(240, 246, 252, 0.19);
 }
 
 .mh-stage {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
@@ -35,6 +36,7 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
     initialLocale ?? (initialRoute.pathLocale ?? 'zh'),
   );
   const [dark, setDark] = useState<boolean>(false);
+  const [themeReady, setThemeReady] = useState<boolean>(false);
   const [release, setRelease] = useState<ReleaseInfo>(() => initialRelease ?? getInitialRelease());
   const [visitorOs, setVisitorOs] = useState<{ os: OsKey; arch: ArchKey }>({
     os: 'macos',
@@ -42,7 +44,21 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
   });
 
   useEffect(() => {
-    setDark(document.documentElement.classList.contains('dark'));
+    let preferDark = document.documentElement.classList.contains('dark');
+    try {
+      const saved = localStorage.getItem('codexhost-theme');
+      if (saved === 'dark') {
+        preferDark = true;
+      } else if (saved === 'light') {
+        preferDark = false;
+      } else if (window.matchMedia) {
+        preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+    } catch {
+      // ignore storage failures
+    }
+    setDark(preferDark);
+    setThemeReady(true);
     setVisitorOs(detectVisitorOs());
 
     const params = new URLSearchParams(window.location.search);
@@ -63,8 +79,9 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
   }, [locale, page]);
 
   useEffect(() => {
+    if (!themeReady) return;
     document.documentElement.classList.toggle('dark', dark);
-  }, [dark]);
+  }, [dark, themeReady]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -82,14 +99,84 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  // Preload opposite-theme hero assets so first theme toggle crossfades with zero flash
+  useEffect(() => {
+    if (!themeReady || typeof window === 'undefined') return;
+    const altTheme = dark ? 'light' : 'dark';
+    const preloadUrls = [
+      `/art/hero-horizon-${altTheme}.webp`,
+      `/shots/readme-hero-${locale}-${altTheme}.webp`,
+    ];
+    preloadUrls.forEach((src) => {
+      const img = new window.Image();
+      img.decoding = 'async';
+      img.src = src;
+    });
+  }, [dark, locale, themeReady]);
+
   const handleSetDark = useCallback((value: boolean) => {
-    setDark(value);
-    try {
-      localStorage.setItem('codexhost-theme', value ? 'dark' : 'light');
-    } catch {
-      // ignore
+    if (value === dark) return;
+    const persist = () => {
+      try {
+        localStorage.setItem('codexhost-theme', value ? 'dark' : 'light');
+      } catch {
+        // ignore
+      }
+    };
+    const apply = () => {
+      flushSync(() => setDark(value));
+      document.documentElement.classList.toggle('dark', value);
+    };
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const startVT =
+      typeof document !== 'undefined'
+        ? (document as Document & { startViewTransition?: (cb: () => void) => unknown })
+            .startViewTransition
+        : undefined;
+
+    persist();
+
+    const runTransition = () => {
+      if (startVT && !reduced) {
+        startVT.call(document, apply);
+      } else {
+        document.documentElement.classList.add('theme-switching');
+        apply();
+        window.setTimeout(() => {
+          document.documentElement.classList.remove('theme-switching');
+        }, 380);
+      }
+    };
+
+    // Ensure the target theme's hero image is decoded before capturing the View Transition frame
+    if (typeof window !== 'undefined' && !reduced) {
+      const targetTheme = value ? 'dark' : 'light';
+      const warm = (src: string) =>
+        new Promise<void>((resolve) => {
+          const img = new window.Image();
+          img.src = src;
+          if (typeof img.decode === 'function') {
+            img.decode().then(() => resolve()).catch(() => resolve());
+          } else {
+            img.onload = () => resolve();
+            img.onerror = () => resolve();
+          }
+        });
+      const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, 160));
+      Promise.race([
+        Promise.all([
+          warm(`/art/hero-horizon-${targetTheme}.webp`),
+          warm(`/shots/readme-hero-${locale}-${targetTheme}.webp`),
+        ]),
+        timeout,
+      ]).then(runTransition);
+    } else {
+      runTransition();
     }
-  }, []);
+  }, [dark, locale]);
 
   useEffect(() => {
     let active = true;
@@ -145,8 +232,24 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
     const nextLocale: Locale = locale === 'zh' ? 'en' : 'zh';
     const nextPath = buildRoutePath(page, nextLocale);
     const hash = typeof window !== 'undefined' ? window.location.hash : '';
-    window.history.pushState({}, '', `${nextPath}${hash}`);
-    setLocale(nextLocale);
+    const apply = () => {
+      window.history.pushState({}, '', `${nextPath}${hash}`);
+      flushSync(() => setLocale(nextLocale));
+    };
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const startVT =
+      typeof document !== 'undefined'
+        ? (document as Document & { startViewTransition?: (cb: () => void) => unknown })
+            .startViewTransition
+        : undefined;
+    if (startVT && !reduced) {
+      startVT.call(document, apply);
+    } else {
+      apply();
+    }
   }, [locale, page]);
 
   const currentPath = buildRoutePath(page, locale);
@@ -177,7 +280,12 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
         )}
       </div>
 
-      <Footer locale={locale} onNavigate={navigate} />
+      <Footer
+        locale={locale}
+        release={release}
+        onNavigate={navigate}
+        onToggleLocale={handleToggleLocale}
+      />
     </div>
   );
 }

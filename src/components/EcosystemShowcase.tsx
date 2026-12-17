@@ -1,5 +1,8 @@
+import { useState } from 'react';
+import { Maximize2 } from 'lucide-react';
 import type { Locale } from '../data/i18n';
 import { ThemedShot } from './ThemedShot';
+import { ShotLightbox, type LightboxShotItem } from './ShotLightbox';
 
 interface EcosystemShowcaseProps {
   locale: Locale;
@@ -7,6 +10,7 @@ interface EcosystemShowcaseProps {
 
 export function EcosystemShowcase({ locale }: EcosystemShowcaseProps) {
   const zh = locale === 'zh';
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const tiles = [
     {
@@ -51,25 +55,54 @@ export function EcosystemShowcase({ locale }: EcosystemShowcaseProps) {
     },
   ];
 
-  return (
-    <div className="max-w-[1040px] mx-auto grid grid-cols-1 md:grid-cols-2 border-t border-l border-hairline">
-      {tiles.map((tile) => (
-        <div
-          key={tile.shot}
-          className="p-6 sm:p-7 border-r border-b border-hairline flex flex-col justify-between gap-5"
-        >
-          <div className="rounded-xl overflow-hidden border border-hairline bg-surface-card shadow-subtle">
-            <ThemedShot name={tile.shot} locale={locale} alt={tile.alt} />
-          </div>
+  const lightboxItems: LightboxShotItem[] = tiles.map((tile) => ({
+    shot: tile.shot,
+    title: tile.title,
+    caption: tile.desc,
+    alt: tile.alt,
+  }));
 
-          <div className="space-y-1.5">
-            <h3 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">
-              {tile.title}
-            </h3>
-            <p className="text-[14px] leading-[1.6] text-ink-secondary">{tile.desc}</p>
+  return (
+    <>
+      <div className="max-w-[1140px] mx-auto grid grid-cols-1 md:grid-cols-2 border-t border-l border-hairline">
+        {tiles.map((tile, idx) => (
+          <div
+            key={tile.shot}
+            className="p-6 sm:p-7 border-r border-b border-hairline flex flex-col justify-between gap-5"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(idx)}
+              aria-label={zh ? `放大查看「${tile.title}」高清截图` : `Zoom ${tile.title} screenshot`}
+              className="group relative block w-full rounded-xl overflow-hidden border border-hairline hover:border-hairline-strong bg-surface-card shadow-subtle transition-colors duration-200 cursor-zoom-in text-left"
+            >
+              <ThemedShot name={tile.shot} locale={locale} alt={tile.alt} />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 h-6 px-2 rounded-full hero-pill-glass text-[11px] font-medium text-ink opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200"
+              >
+                <Maximize2 className="w-3 h-3 text-brand-teal" strokeWidth={2} />
+                <span>{zh ? '放大' : 'Zoom'}</span>
+              </span>
+            </button>
+
+            <div className="space-y-1.5">
+              <h3 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">
+                {tile.title}
+              </h3>
+              <p className="text-[14px] leading-[1.6] text-ink-secondary">{tile.desc}</p>
+            </div>
           </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+
+      <ShotLightbox
+        items={lightboxItems}
+        index={lightboxIndex}
+        locale={locale}
+        onClose={() => setLightboxIndex(null)}
+        onChangeIndex={setLightboxIndex}
+      />
+    </>
   );
 }

@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Maximize2 } from 'lucide-react';
 import { COPY, type Locale } from '../data/i18n';
 import { ThemedShot } from './ThemedShot';
+import { ShotLightbox, type LightboxShotItem } from './ShotLightbox';
 
 type ShowcaseTabId = 'delegation' | 'groupchat' | 'standalone' | 'handoff' | 'multihost' | 'native';
 
@@ -64,16 +66,81 @@ const TAB_SHOTS: Record<
 
 export function HeroShowcase({ locale }: HeroShowcaseProps) {
   const [activeTab, setActiveTab] = useState<ShowcaseTabId>('delegation');
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [warmLoaded, setWarmLoaded] = useState(false);
+  const [indicator, setIndicator] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  const tablistRef = useRef<HTMLDivElement | null>(null);
+  const tabButtonRefs = useRef<Partial<Record<ShowcaseTabId, HTMLButtonElement | null>>>({});
+
   const tabs = COPY[locale].hero.tabs;
   const zh = locale === 'zh';
   const current = TAB_SHOTS[activeTab];
 
+  const lightboxItems = useMemo<LightboxShotItem[]>(
+    () =>
+      tabs.map((tab) => {
+        const spec = TAB_SHOTS[tab.id];
+        return {
+          shot: spec.shot,
+          title: tab.label,
+          caption: zh ? spec.captionZh : spec.captionEn,
+          alt: zh ? spec.altZh : spec.altEn,
+        };
+      }),
+    [tabs, zh],
+  );
+  const activeIndex = tabs.findIndex((t) => t.id === activeTab);
+
+  // After initial hero paint, warm-load remaining 5 tab layers so every switch crossfades instantly
+  useEffect(() => {
+    const id = window.setTimeout(() => setWarmLoaded(true), 240);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const syncIndicator = useCallback(() => {
+    const list = tablistRef.current;
+    const btn = tabButtonRefs.current[activeTab];
+    if (!list || !btn) return;
+    const listRect = list.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    setIndicator({
+      left: btnRect.left - listRect.left,
+      width: btnRect.width,
+      ready: true,
+    });
+  }, [activeTab]);
+
+  const useIsomorphicLayoutEffect =
+    typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+  useIsomorphicLayoutEffect(() => {
+    syncIndicator();
+  }, [syncIndicator, locale]);
+
+  useEffect(() => {
+    const list = tablistRef.current;
+    if (!list) return;
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncIndicator) : null;
+    ro?.observe(list);
+    window.addEventListener('resize', syncIndicator);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', syncIndicator);
+    };
+  }, [syncIndicator]);
+
   return (
-    <div className="w-full max-w-[1160px] mx-auto">
-      {/* Compact segmented tab selector */}
-      <div className="flex justify-center mb-5">
+    <div className="w-full max-w-[880px] mx-auto">
+      {/* Whisper-light hairline tab strip with gliding Harbor Teal indicator */}
+      <div className="mb-5 flex justify-center">
         <div
-          className="flex flex-wrap justify-center sm:inline-flex items-center gap-1 p-1 rounded-[10px] bg-surface-muted border border-hairline max-w-[420px] sm:max-w-none"
+          ref={tablistRef}
+          className="relative w-full max-w-[680px] border-b border-hairline flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-1"
           role="tablist"
           aria-label={zh ? '工作台场景切换' : 'Workspace showcase tabs'}
         >
@@ -82,38 +149,109 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
             return (
               <button
                 key={tab.id}
+                ref={(el) => {
+                  tabButtonRefs.current[tab.id] = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-1.5 rounded-[7px] text-[12.5px] font-medium transition-all text-center whitespace-nowrap cursor-pointer ${
+                className={`relative pb-2.5 pt-1 text-[13px] transition-colors duration-200 whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'bg-surface-card text-ink shadow-subtle'
-                    : 'text-ink-secondary hover:text-ink'
+                    ? 'text-ink font-semibold'
+                    : 'text-ink-secondary/85 hover:text-ink font-medium'
                 }`}
               >
                 {tab.label}
+                {/* Mobile / pre-measure fallback underline when tabs wrap onto two rows */}
+                <span
+                  aria-hidden="true"
+                  className={`sm:hidden pointer-events-none absolute inset-x-0 -bottom-px h-[2px] rounded-full transition-opacity duration-200 ${
+                    active ? 'bg-brand-teal opacity-100' : 'opacity-0'
+                  }`}
+                />
               </button>
             );
           })}
+
+          {/* Smooth gliding desktop indicator */}
+          <span
+            aria-hidden="true"
+            style={{
+              transform: `translate3d(${indicator.left}px, 0, 0)`,
+              width: `${indicator.width}px`,
+            }}
+            className={`hidden sm:block pointer-events-none absolute left-0 -bottom-px h-[2px] rounded-full bg-brand-teal transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              indicator.ready ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
         </div>
       </div>
 
-      {/* Real product screenshot frame (light/dark + locale aware) */}
-      <div className="showcase-frame showcase-frame-hero overflow-hidden bg-surface-card">
-        <ThemedShot
+      {/* Fixed 16:10 transparent stage — real window + phone float directly over the harbor with zero box */}
+      <button
+        type="button"
+        onClick={() => setLightboxOpen(true)}
+        aria-label={zh ? `放大查看「${tabs[activeIndex]?.label ?? ''}」高清截图` : `Zoom ${tabs[activeIndex]?.label ?? ''} screenshot`}
+        className="group block relative w-full aspect-[16/10] bg-transparent overflow-visible cursor-zoom-in text-left focus-visible:rounded-2xl"
+      >
+        {tabs.map((tab) => {
+          const spec = TAB_SHOTS[tab.id];
+          const active = activeTab === tab.id;
+          const shouldMount = active || warmLoaded || tab.id === 'delegation';
+          if (!shouldMount) return null;
+
+          return (
+            <div
+              key={`${tab.id}-${locale}`}
+              aria-hidden={!active}
+              className={`absolute inset-0 flex items-center justify-center transition-[opacity,transform] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform] ${
+                active
+                  ? 'opacity-100 scale-100 z-10'
+                  : 'opacity-0 scale-[0.992] z-0 pointer-events-none'
+              }`}
+            >
+              <ThemedShot
+                name={spec.shot}
+                locale={locale}
+                alt={zh ? spec.altZh : spec.altEn}
+                eager={tab.id === 'delegation' || warmLoaded || active}
+                className="w-full h-full object-contain"
+              />
+            </div>
+          );
+        })}
+
+        {/* Whisper-light corner zoom hint revealed gently on hover */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3.5 bottom-3.5 z-20 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full hero-pill-glass text-[11.5px] font-medium text-ink opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200"
+        >
+          <Maximize2 className="w-3 h-3 text-brand-teal" strokeWidth={2} />
+          <span>{zh ? '点击放大' : 'Zoom'}</span>
+        </span>
+      </button>
+
+      {/* Stable-height caption area so 1-line vs 2-line captions never nudge content below */}
+      <div className="mt-4 min-h-[42px] flex items-start justify-center">
+        <p
           key={`${activeTab}-${locale}`}
-          name={current.shot}
-          locale={locale}
-          alt={zh ? current.altZh : current.altEn}
-          eager={activeTab === 'delegation'}
-          className="block w-full h-auto"
-        />
+          className="hero-caption-fade text-[13px] leading-[1.6] text-ink-muted text-center max-w-[640px] mx-auto"
+        >
+          {zh ? current.captionZh : current.captionEn}
+        </p>
       </div>
 
-      <p className="mt-3.5 text-[13px] text-ink-muted text-center max-w-[780px] mx-auto">
-        {zh ? current.captionZh : current.captionEn}
-      </p>
+      <ShotLightbox
+        items={lightboxItems}
+        index={lightboxOpen ? activeIndex : null}
+        locale={locale}
+        onClose={() => setLightboxOpen(false)}
+        onChangeIndex={(nextIdx) => {
+          const nextTab = tabs[nextIdx];
+          if (nextTab) setActiveTab(nextTab.id);
+        }}
+      />
     </div>
   );
 }

@@ -1,4 +1,5 @@
-import { Sun, Moon } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { buildRoutePath, COPY, type Locale, type PageKey } from '../data/i18n';
 import { GITHUB_REPO_URL } from '../data/releases';
 import { CodexHostLogo, GitHubIcon } from './Icons';
@@ -29,6 +30,14 @@ export function Navbar({
   const downloadHref = buildRoutePath('download', locale);
   const otherLocale: Locale = locale === 'zh' ? 'en' : 'zh';
   const otherLocaleHref = buildRoutePath(currentPage, otherLocale);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleAnchor = (e: React.MouseEvent<HTMLAnchorElement>, hash: string) => {
     if (isDownload) {
@@ -38,7 +47,13 @@ export function Navbar({
   };
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 h-14 bg-canvas/85 backdrop-blur-md border-b border-hairline">
+    <header
+      className={`fixed top-0 inset-x-0 z-50 h-[60px] transition-[background-color,box-shadow,backdrop-filter] duration-300 ease-out ${
+        scrolled || isDownload
+          ? 'bg-canvas/82 backdrop-blur-xl shadow-[0_0.5px_0_0_var(--hairline)]'
+          : 'bg-transparent shadow-none'
+      }`}
+    >
       <div className="max-w-[1160px] mx-auto h-full px-5 sm:px-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-7">
           <a
@@ -47,13 +62,13 @@ export function Navbar({
               e.preventDefault();
               onNavigate(homeHref);
             }}
-            className="flex items-center gap-2 text-ink font-semibold text-[15px] tracking-[-0.02em] shrink-0"
+            className="flex items-center gap-2 text-ink font-display font-bold text-[15.5px] tracking-[-0.02em] shrink-0"
           >
             <CodexHostLogo lightClassName="w-[21px] h-[24px]" darkClassName="w-6 h-6" />
             <span>CodexHost</span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-[13.5px] text-ink-secondary">
+          <nav className="hidden md:flex items-center gap-6 text-[13.5px] font-medium text-ink-secondary">
             <a
               href={`${homeHref}#collab`}
               onClick={(e) => handleAnchor(e, '#collab')}
@@ -86,7 +101,7 @@ export function Navbar({
               e.preventDefault();
               onToggleLocale();
             }}
-            className="text-[13px] text-ink-secondary hover:text-ink transition-colors px-1.5 py-1"
+            className="text-[13px] font-medium text-ink-secondary hover:text-ink transition-colors px-1.5 py-1 whitespace-nowrap"
             aria-label={locale === 'zh' ? 'Switch to English' : '切换为中文'}
           >
             {t.switchLang}
@@ -96,13 +111,13 @@ export function Navbar({
             type="button"
             onClick={() => onSetDark(!dark)}
             aria-label={dark ? 'Light mode' : 'Dark mode'}
-            className="sm:hidden w-8 h-8 rounded-lg border border-hairline bg-surface-muted flex items-center justify-center text-ink-secondary hover:text-ink transition-colors"
+            className="sm:hidden w-8 h-8 rounded-[9px] hero-pill-glass flex items-center justify-center text-ink-secondary hover:text-ink transition-colors shrink-0"
           >
             {dark ? <Sun className="w-3.5 h-3.5" strokeWidth={1.75} /> : <Moon className="w-3.5 h-3.5" strokeWidth={1.75} />}
           </button>
 
           <div
-            className="hidden sm:flex items-center rounded-full border border-hairline bg-surface-muted p-0.5"
+            className="hidden sm:flex items-center rounded-full hero-pill-glass p-0.5"
             role="group"
             aria-label="Theme"
           >
@@ -111,22 +126,22 @@ export function Navbar({
               onClick={() => onSetDark(false)}
               aria-label="Light mode"
               aria-pressed={!dark}
-              className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                 !dark ? 'bg-surface-card text-ink shadow-subtle' : 'text-ink-muted hover:text-ink'
               }`}
             >
-              <Sun className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <Sun className="w-3.5 h-3.5" strokeWidth={1.8} />
             </button>
             <button
               type="button"
               onClick={() => onSetDark(true)}
               aria-label="Dark mode"
               aria-pressed={dark}
-              className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
-                dark ? 'bg-surface-card text-ink shadow-subtle' : 'text-ink-muted hover:text-ink'
+              className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                dark ? 'bg-white/15 text-ink' : 'text-ink-muted hover:text-ink'
               }`}
             >
-              <Moon className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <Moon className="w-3.5 h-3.5" strokeWidth={1.8} />
             </button>
           </div>
 
@@ -147,9 +162,9 @@ export function Navbar({
               e.preventDefault();
               onNavigate(downloadHref);
             }}
-            className={`inline-flex items-center justify-center h-8 px-3.5 rounded-lg text-[13px] font-medium transition-colors ${
+            className={`inline-flex items-center justify-center h-8 px-3.5 rounded-[9px] text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
               isDownload
-                ? 'bg-surface-muted text-ink border border-hairline-strong'
+                ? 'hero-pill-glass text-ink'
                 : 'bg-cta text-cta-ink hover:bg-cta-hover'
             }`}
           >

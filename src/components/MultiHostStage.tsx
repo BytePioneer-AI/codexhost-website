@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { ChevronRight, Laptop, Monitor, Send, Server } from 'lucide-react';
+import { ChevronRight, Laptop, Maximize2, Monitor, Send, Server } from 'lucide-react';
 import type { Locale } from '../data/i18n';
 import { ThemedShot } from './ThemedShot';
+import { ShotLightbox } from './ShotLightbox';
 
 interface MultiHostStageProps {
   locale: Locale;
@@ -77,6 +78,7 @@ export function MultiHostStage({ locale, onNavigate }: MultiHostStageProps) {
 
   const [activeIdx, setActiveIdx] = useState<number>(1);
   const [replySent, setReplySent] = useState(false);
+  const [meshLightboxOpen, setMeshLightboxOpen] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -219,7 +221,7 @@ export function MultiHostStage({ locale, onNavigate }: MultiHostStageProps) {
       reverse: boolean,
     ) => {
       if (!base || !comet || !head || !grad) return;
-      if (!len || progress <= 0 || progress >= 1) {
+      if (!len || len <= 0 || !base.getAttribute('d') || progress <= 0 || progress >= 1) {
         comet.style.opacity = '0';
         head.style.opacity = '0';
         return;
@@ -549,9 +551,14 @@ export function MultiHostStage({ locale, onNavigate }: MultiHostStageProps) {
         </div>
       </div>
 
-      {/* Real 4-node Bidirectional Mesh Topology Screenshot */}
+      {/* Real 4-node Bidirectional Mesh Topology Screenshot — transparent floating window, click to zoom */}
       <div className="mt-10 space-y-3">
-        <div className="showcase-frame overflow-hidden bg-surface-card">
+        <button
+          type="button"
+          onClick={() => setMeshLightboxOpen(true)}
+          aria-label={zh ? '放大查看原生多机连接拓扑高清截图' : 'Zoom live multi-machine mesh topology screenshot'}
+          className="group relative block w-full bg-transparent cursor-zoom-in text-left focus-visible:rounded-2xl"
+        >
           <ThemedShot
             name="readme-feat-mesh"
             locale={locale}
@@ -561,13 +568,39 @@ export function MultiHostStage({ locale, onNavigate }: MultiHostStageProps) {
                 : 'CodexHost live 4-node bidirectional mesh topology linking Local, Linux GPU Server, Windows Test Rig, and Mac Studio'
             }
           />
-        </div>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full hero-pill-glass text-[11.5px] font-medium text-ink opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200"
+          >
+            <Maximize2 className="w-3 h-3 text-brand-teal" strokeWidth={2} />
+            <span>{zh ? '点击放大' : 'Zoom'}</span>
+          </span>
+        </button>
         <p className="text-[12.5px] text-ink-muted text-center">
           {zh
             ? '原生多机连接拓扑（一键双向互通） — 不同机器上的 Agent 可直接跨机互相委派任务、自动回流结果。'
             : 'Live multi-machine connection topology (one-click bidirectional mesh) — agents on different machines delegate directly to each other.'}
         </p>
       </div>
+
+      <ShotLightbox
+        items={[
+          {
+            shot: 'readme-feat-mesh',
+            title: zh ? '原生多机连接拓扑' : 'Multi-machine mesh topology',
+            caption: zh
+              ? '原生多机连接拓扑（一键双向互通） — 不同机器上的 Agent 可直接跨机互相委派任务、自动回流结果。'
+              : 'Live multi-machine connection topology (one-click bidirectional mesh) — agents on different machines delegate directly to each other.',
+            alt: zh
+              ? 'CodexHost 原生多机连接拓扑实景：本机、Linux GPU Server、Windows Test Rig 与 Mac Studio 双向互通'
+              : 'CodexHost live 4-node bidirectional mesh topology linking Local, Linux GPU Server, Windows Test Rig, and Mac Studio',
+          },
+        ]}
+        index={meshLightboxOpen ? 0 : null}
+        locale={locale}
+        onClose={() => setMeshLightboxOpen(false)}
+        onChangeIndex={() => {}}
+      />
 
       {/* Ultra-concise single-row micro-strip with clean links */}
       <div className="mt-8 pt-6 border-t border-hairline flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-[13px] text-ink-muted">

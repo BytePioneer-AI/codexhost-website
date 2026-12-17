@@ -116,9 +116,28 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
 
   return (
     <main className="pt-14 bg-canvas">
-      {/* Top Hero + OS Switcher + Main Split Card (Kettu download benchmark) */}
-      <section className="pt-14 sm:pt-20 pb-20 px-5 sm:px-6">
-        <div className="max-w-[1120px] mx-auto">
+      {/* Top Hero + OS Switcher + Main Split Card with subtle feathered watercolor harbor backdrop */}
+      <section className="relative overflow-hidden pt-14 sm:pt-20 pb-20 px-5 sm:px-6">
+        <div
+          className="pointer-events-none select-none absolute inset-x-0 top-0 h-[440px] sm:h-[500px] overflow-hidden hero-art-mask"
+          aria-hidden="true"
+        >
+          <img
+            src="/art/hero-horizon-light.webp"
+            alt=""
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover object-[center_42%] opacity-[0.46] dark:opacity-0 transition-opacity duration-500 ease-out"
+          />
+          <img
+            src="/art/hero-horizon-dark.webp"
+            alt=""
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover object-[center_42%] opacity-0 dark:opacity-[0.5] transition-opacity duration-500 ease-out"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#f7f9fb]/70 via-[#f7f9fb]/45 to-[#f7f9fb] dark:from-[#11141b]/70 dark:via-[#11141b]/40 dark:to-[#11141b]" />
+        </div>
+
+        <div className="relative z-10 max-w-[1120px] mx-auto">
           <div className="text-center">
             <a
               href={release.releaseUrl}

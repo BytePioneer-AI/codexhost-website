@@ -246,7 +246,7 @@ export function DelegationFlowStage({ locale }: DelegationFlowStageProps) {
       progress: number,
     ) => {
       if (!base || !comet || !halo || !head || !grad) return;
-      if (!len || progress <= 0 || progress >= 1) {
+      if (!len || len <= 0 || !base.getAttribute('d') || progress <= 0 || progress >= 1) {
         comet.style.opacity = '0';
         head.style.opacity = '0';
         halo.style.opacity = '0';

@@ -1,7 +1,7 @@
 import type { Locale } from '../data/i18n';
 
 interface ThemedShotProps {
-  /** Base filename without `-{zh|en}-{dark|light}.png`, e.g. `readme-hero` or `readme-feat-mesh` */
+  /** Base filename without `-{zh|en}-{dark|light}.webp`, e.g. `readme-hero` or `readme-feat-mesh` */
   name: string;
   locale: Locale;
   alt: string;
@@ -18,11 +18,11 @@ export function ThemedShot({
   locale,
   alt,
   eager = false,
-  className = '',
+  className = 'w-full h-auto',
 }: ThemedShotProps) {
   const lang = locale === 'zh' ? 'zh' : 'en';
-  const lightSrc = `/shots/${name}-${lang}-light.png`;
-  const darkSrc = `/shots/${name}-${lang}-dark.png`;
+  const lightSrc = `/shots/${name}-${lang}-light.webp`;
+  const darkSrc = `/shots/${name}-${lang}-dark.webp`;
   const loading = eager ? 'eager' : 'lazy';
   const fetchPriority = eager ? 'high' : 'auto';
 
@@ -34,7 +34,7 @@ export function ThemedShot({
         loading={loading}
         decoding="async"
         fetchPriority={fetchPriority}
-        className={`block dark:hidden w-full h-auto select-none ${className}`}
+        className={`block dark:hidden select-none ${className}`}
       />
       <img
         src={darkSrc}
@@ -42,7 +42,7 @@ export function ThemedShot({
         loading={loading}
         decoding="async"
         fetchPriority={fetchPriority}
-        className={`hidden dark:block w-full h-auto select-none ${className}`}
+        className={`hidden dark:block select-none ${className}`}
       />
     </>
   );
