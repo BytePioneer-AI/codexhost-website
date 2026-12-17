@@ -9,6 +9,10 @@ Official website and download portal for [CodexHost](https://github.com/BytePion
 - Live GitHub Releases detection with per-OS & architecture download routing (`/download`)
 - Built with Vite, React, TypeScript, and Tailwind CSS
 
+## Design Guide
+
+See [DESIGN.md](./DESIGN.md) for the website's visual system, color & dark-mode contrast tokens, watercolor illustration pipeline, optical frontend rules, and Playwright QA checklist.
+
 ## Development
 
 ```bash
