@@ -9,8 +9,10 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         download: resolve(__dirname, 'download/index.html'),
+        contributors: resolve(__dirname, 'contributors/index.html'),
         enMain: resolve(__dirname, 'en/index.html'),
         enDownload: resolve(__dirname, 'en/download/index.html'),
+        enContributors: resolve(__dirname, 'en/contributors/index.html'),
       },
     },
   },

@@ -26,8 +26,11 @@ export function Navbar({
 }: NavbarProps) {
   const t = COPY[locale].nav;
   const isDownload = currentPage === 'download';
+  const isContributors = currentPage === 'contributors';
+  const isSubpage = isDownload || isContributors;
   const homeHref = buildRoutePath('home', locale);
   const downloadHref = buildRoutePath('download', locale);
+  const contributorsHref = buildRoutePath('contributors', locale);
   const otherLocale: Locale = locale === 'zh' ? 'en' : 'zh';
   const otherLocaleHref = buildRoutePath(currentPage, otherLocale);
   const [scrolled, setScrolled] = useState(false);
@@ -40,7 +43,7 @@ export function Navbar({
   }, []);
 
   const handleAnchor = (e: React.MouseEvent<HTMLAnchorElement>, hash: string) => {
-    if (isDownload) {
+    if (isSubpage) {
       e.preventDefault();
       onNavigate(`${homeHref}${hash}`);
     }
@@ -49,7 +52,7 @@ export function Navbar({
   return (
     <header
       className={`fixed top-0 inset-x-0 z-50 h-[60px] transition-[background-color,box-shadow,backdrop-filter] duration-300 ease-out ${
-        scrolled || isDownload
+        scrolled || isSubpage
           ? 'bg-canvas/82 backdrop-blur-xl shadow-[0_0.5px_0_0_var(--hairline)]'
           : 'bg-transparent shadow-none'
       }`}
@@ -89,6 +92,18 @@ export function Navbar({
               className="hover:text-ink transition-colors"
             >
               {t.ecosystem}
+            </a>
+            <a
+              href={contributorsHref}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(contributorsHref);
+              }}
+              className={`transition-colors ${
+                isContributors ? 'text-ink font-semibold' : 'hover:text-ink'
+              }`}
+            >
+              {t.contributors}
             </a>
           </nav>
         </div>

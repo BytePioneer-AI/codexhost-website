@@ -281,6 +281,7 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
         locale={locale}
         starsLabel={release.starsLabel}
         onOpenWechat={() => setQrOpen(true)}
+        onNavigate={onNavigate}
       />
 
       {/* SECTION 7: EDITORIAL FLAT 2-COLUMN FAQ */}

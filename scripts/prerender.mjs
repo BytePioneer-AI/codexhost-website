@@ -18,8 +18,10 @@ const { render } = await import(ssrModuleUrl);
 const routes = [
   { file: 'index.html', pathname: '/', locale: 'zh' },
   { file: 'download/index.html', pathname: '/download', locale: 'zh' },
+  { file: 'contributors/index.html', pathname: '/contributors', locale: 'zh' },
   { file: 'en/index.html', pathname: '/en', locale: 'en' },
   { file: 'en/download/index.html', pathname: '/en/download', locale: 'en' },
+  { file: 'en/contributors/index.html', pathname: '/en/contributors', locale: 'en' },
 ];
 
 const skipFetch = process.env.SKIP_BUILD_RELEASE_FETCH === '1';
@@ -74,6 +76,7 @@ if (isVercel) {
   await Promise.all([
     rm(resolve(distDir, 'index.html'), { force: true }),
     rm(resolve(distDir, 'download'), { recursive: true, force: true }),
+    rm(resolve(distDir, 'contributors'), { recursive: true, force: true }),
     rm(resolve(distDir, 'en'), { recursive: true, force: true }),
   ]);
   console.log('Vercel build detected: delegated HTML routes to /api/page serverless function.');

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" media="(prefers-color-scheme: dark)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>Contributors — CodexHost Open-Source Community</title>
+    <meta
+      name="description"
+      content="Explore the CodexHost open-source contributors gravity pool, release evolution timeline, and full community roster."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://chost.dev/en/contributors" />
+    <link rel="alternate" hreflang="zh-CN" href="https://chost.dev/contributors" />
+    <link rel="alternate" hreflang="en" href="https://chost.dev/en/contributors" />
+    <link rel="alternate" hreflang="x-default" href="https://chost.dev/contributors" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CodexHost" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:url" content="https://chost.dev/en/contributors" />
+    <meta property="og:title" content="Contributors — CodexHost Open-Source Community" />
+    <meta
+      property="og:description"
+      content="Shaped by the community: interactive 2D gravity contributors pool, release evolution timeline, and full roster."
+    />
+    <meta property="og:image" content="https://chost.dev/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Contributors — CodexHost Open-Source Community" />
+    <meta
+      name="twitter:description"
+      content="Shaped by the community: interactive 2D gravity contributors pool, release evolution timeline, and full roster."
+    />
+    <meta name="twitter:image" content="https://chost.dev/og-image.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "name": "CodexHost Contributors",
+            "url": "https://chost.dev/en/contributors",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "CodexHost",
+            "applicationCategory": "DeveloperApplication",
+            "softwareVersion": "0.51.0",
+            "url": "https://chost.dev/en",
+            "sameAs": ["https://github.com/BytePioneer-AI/codex-host"]
+          }
+        ]
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('codexhost-theme');
+          var preferDark =
+            saved === 'dark' ||
+            (!saved &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (preferDark) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-canvas text-ink antialiased selection:bg-ink selection:text-canvas">
+    <div id="root"><!--app-html--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

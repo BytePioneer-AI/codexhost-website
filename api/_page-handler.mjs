@@ -18,7 +18,13 @@ function normalizeRouteParam(req) {
     }
   }
   const clean = raw.trim().replace(/\/+$/u, '') || '/';
-  if (clean === '/en' || clean === '/download' || clean === '/en/download') {
+  if (
+    clean === '/en' ||
+    clean === '/download' ||
+    clean === '/en/download' ||
+    clean === '/contributors' ||
+    clean === '/en/contributors'
+  ) {
     return clean;
   }
   return '/';

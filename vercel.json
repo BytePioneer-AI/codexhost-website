@@ -25,6 +25,14 @@
     {
       "source": "/en/download",
       "destination": "/api/page?route=/en/download"
+    },
+    {
+      "source": "/contributors",
+      "destination": "/api/page?route=/contributors"
+    },
+    {
+      "source": "/en/contributors",
+      "destination": "/api/page?route=/en/contributors"
     }
   ],
   "headers": [

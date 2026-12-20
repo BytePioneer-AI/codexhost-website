@@ -1,5 +1,6 @@
-import { ArrowUpRight, MessageSquare } from 'lucide-react';
-import type { Locale } from '../data/i18n';
+import { ArrowRight, ArrowUpRight, MessageSquare } from 'lucide-react';
+import { buildRoutePath, type Locale } from '../data/i18n';
+import { BUNDLED_CONTRIBUTORS_DATA } from '../data/contributors-snapshot';
 import { GITHUB_DOCS_URL, GITHUB_REPO_URL } from '../data/releases';
 import { GitHubIcon } from './Icons';
 
@@ -11,7 +12,6 @@ interface Contributor {
 
 const REAL_CONTRIBUTORS: Contributor[] = [
   { login: 'BytePioneer-AI', avatar: '/avatars/BytePioneer-AI.webp', url: 'https://github.com/BytePioneer-AI' },
-  { login: 'iruriQ', avatar: '/avatars/iruriQ.webp', url: 'https://github.com/iruriQ' },
   { login: 'mouzhi', avatar: '/avatars/mouzhi.webp', url: 'https://github.com/mouzhi' },
   { login: 'gy212', avatar: '/avatars/gy212.webp', url: 'https://github.com/gy212' },
   { login: 'hhucz', avatar: '/avatars/hhucz.webp', url: 'https://github.com/hhucz' },
@@ -36,10 +36,13 @@ interface CommunitySectionProps {
   locale: Locale;
   starsLabel: string;
   onOpenWechat: () => void;
+  onNavigate?: (path: string) => void;
 }
 
-export function CommunitySection({ locale, starsLabel, onOpenWechat }: CommunitySectionProps) {
+export function CommunitySection({ locale, starsLabel, onOpenWechat, onNavigate }: CommunitySectionProps) {
   const zh = locale === 'zh';
+  const contributorsHref = buildRoutePath('contributors', locale);
+  const totalCount = BUNDLED_CONTRIBUTORS_DATA.stats.contributors;
 
   return (
     <section id="community" className="section-band pt-10 sm:pt-14 pb-20 sm:pb-24 scroll-mt-16 overflow-hidden">
@@ -109,20 +112,24 @@ export function CommunitySection({ locale, starsLabel, onOpenWechat }: Community
           </div>
         </div>
 
-        {/* Right: Real 20-avatar GitHub contributor wall (cached locally in /avatars/*.webp) */}
+        {/* Right: Real GitHub contributor wall linking to the interactive contributors page */}
         <div className="lg:col-span-6 lg:border-l lg:border-hairline lg:pl-10 space-y-4">
           <div className="flex items-center justify-between text-[12.5px]">
-            <span className="font-medium text-ink-secondary">
-              {zh ? '活跃贡献者' : 'Contributors'}
+            <span className="font-medium text-ink-secondary tabular-nums">
+              {zh ? `${totalCount} 位活跃贡献者` : `${totalCount} Contributors`}
             </span>
             <a
-              href={`${GITHUB_REPO_URL}/graphs/contributors`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-brand-teal hover:underline underline-offset-4"
+              href={contributorsHref}
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate(contributorsHref);
+                }
+              }}
+              className="inline-flex items-center gap-1 text-brand-teal hover:underline underline-offset-4 font-medium"
             >
-              <span>{zh ? '查看全部' : 'View all'}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <span>{zh ? '查看全部与演进时间轴' : 'Explore all & timeline'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </div>
 
@@ -146,6 +153,19 @@ export function CommunitySection({ locale, starsLabel, onOpenWechat }: Community
                 />
               </a>
             ))}
+            <a
+              href={contributorsHref}
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate(contributorsHref);
+                }
+              }}
+              title={zh ? `查看全部 ${totalCount} 位贡献者` : `View all ${totalCount} contributors`}
+              className="aspect-square rounded-full border border-hairline-strong bg-surface-muted hover:border-brand-teal flex items-center justify-center font-mono text-[11px] font-semibold text-ink-secondary hover:text-brand-teal transition-all hover:scale-110"
+            >
+              +{Math.max(1, totalCount - REAL_CONTRIBUTORS.length)}
+            </a>
           </div>
 
           <p className="text-[12.5px] leading-[1.55] text-ink-muted">

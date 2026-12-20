@@ -31,4 +31,18 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://chost.dev/en/download" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://chost.dev/download" />
   </url>
+  <url>
+    <loc>https://chost.dev/contributors</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chost.dev/contributors" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://chost.dev/en/contributors" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://chost.dev/contributors" />
+  </url>
+  <url>
+    <loc>https://chost.dev/en/contributors</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chost.dev/contributors" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://chost.dev/en/contributors" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://chost.dev/contributors" />
+  </url>
 </urlset>

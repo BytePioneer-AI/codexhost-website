@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" media="(prefers-color-scheme: dark)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>贡献者 — CodexHost 开源社区</title>
+    <meta
+      name="description"
+      content="探索 CodexHost 开源社区贡献者与版本演进时间轴：交互式 2D 物理重力贡献者池，回顾从第一行代码到多 Agent 协作、跨端与群聊的成长历程。"
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://chost.dev/contributors" />
+    <link rel="alternate" hreflang="zh-CN" href="https://chost.dev/contributors" />
+    <link rel="alternate" hreflang="en" href="https://chost.dev/en/contributors" />
+    <link rel="alternate" hreflang="x-default" href="https://chost.dev/contributors" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CodexHost" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="https://chost.dev/contributors" />
+    <meta property="og:title" content="贡献者 — CodexHost 开源社区" />
+    <meta
+      property="og:description"
+      content="与社区共同塑造 CodexHost：交互式贡献者重力池、版本演进时间轴与完整共创者名录。"
+    />
+    <meta property="og:image" content="https://chost.dev/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="贡献者 — CodexHost 开源社区" />
+    <meta
+      name="twitter:description"
+      content="与社区共同塑造 CodexHost：交互式贡献者重力池、版本演进时间轴与完整共创者名录。"
+    />
+    <meta name="twitter:image" content="https://chost.dev/og-image.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "name": "CodexHost 贡献者",
+            "url": "https://chost.dev/contributors",
+            "inLanguage": "zh-CN"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "CodexHost",
+            "applicationCategory": "DeveloperApplication",
+            "softwareVersion": "0.51.0",
+            "url": "https://chost.dev/",
+            "sameAs": ["https://github.com/BytePioneer-AI/codex-host"]
+          }
+        ]
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('codexhost-theme');
+          var preferDark =
+            saved === 'dark' ||
+            (!saved &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (preferDark) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-canvas text-ink antialiased selection:bg-ink selection:text-canvas">
+    <div id="root"><!--app-html--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -27,6 +27,7 @@ export function Footer({
   const t = COPY[locale].footer;
   const homeHref = buildRoutePath('home', locale);
   const downloadHref = buildRoutePath('download', locale);
+  const contributorsHref = buildRoutePath('contributors', locale);
   const tag = release?.tag ?? 'v0.48.1';
 
   return (
@@ -181,13 +182,14 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href={`${GITHUB_REPO_URL}/graphs/contributors`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-ink transition-colors"
+                  href={contributorsHref}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(contributorsHref);
+                  }}
+                  className="hover:text-ink transition-colors"
                 >
-                  <span>{zh ? '贡献者墙' : 'Contributors'}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                  {zh ? '贡献者墙' : 'Contributors'}
                 </a>
               </li>
               <li>

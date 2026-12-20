@@ -4,6 +4,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { DownloadPage } from './pages/DownloadPage';
+import { ContributorsPage } from './pages/ContributorsPage';
 import {
   buildRoutePath,
   PAGE_TITLES,
@@ -270,6 +271,8 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
       <div className="flex-1">
         {page === 'download' ? (
           <DownloadPage locale={locale} release={release} initialOs={visitorOs} />
+        ) : page === 'contributors' ? (
+          <ContributorsPage locale={locale} dark={dark} release={release} />
         ) : (
           <HomePage
             locale={locale}

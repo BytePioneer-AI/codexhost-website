@@ -1,29 +1,37 @@
 export type Locale = 'zh' | 'en';
-export type PageKey = 'home' | 'download';
+export type PageKey = 'home' | 'download' | 'contributors';
 
 export function parseRoute(pathname: string): { page: PageKey; pathLocale: Locale | null } {
   const clean = pathname.replace(/\/+$/, '') || '/';
   if (clean === '/en') return { page: 'home', pathLocale: 'en' };
   if (clean.startsWith('/en/download')) return { page: 'download', pathLocale: 'en' };
   if (clean.startsWith('/download')) return { page: 'download', pathLocale: null };
+  if (clean.startsWith('/en/contributors')) return { page: 'contributors', pathLocale: 'en' };
+  if (clean.startsWith('/contributors')) return { page: 'contributors', pathLocale: null };
   return { page: 'home', pathLocale: null };
 }
 
 export function buildRoutePath(page: PageKey, locale: Locale): string {
   if (locale === 'en') {
-    return page === 'download' ? '/en/download' : '/en';
+    if (page === 'download') return '/en/download';
+    if (page === 'contributors') return '/en/contributors';
+    return '/en';
   }
-  return page === 'download' ? '/download' : '/';
+  if (page === 'download') return '/download';
+  if (page === 'contributors') return '/contributors';
+  return '/';
 }
 
 export const PAGE_TITLES: Record<Locale, Record<PageKey, string>> = {
   zh: {
     home: 'CodexHost — Codex 级界面体验，真正好用的多 Agent 协作工作台',
     download: '下载 CodexHost — macOS · Windows · Linux · Android',
+    contributors: '贡献者 — CodexHost 开源社区',
   },
   en: {
     home: 'CodexHost — Codex-Grade Interface for Multi-Agent Collaboration',
     download: 'Download CodexHost — macOS · Windows · Linux · Android',
+    contributors: 'Contributors — CodexHost Open-Source Community',
   },
 };
 
@@ -48,6 +56,7 @@ export const COPY = {
       collab: '协作',
       multiHost: '多机',
       ecosystem: '生态',
+      contributors: '贡献者',
       docs: '文档',
       download: '下载',
       switchLang: 'English',
@@ -276,6 +285,7 @@ export const COPY = {
       collab: 'Workflow',
       multiHost: 'Multi-Host',
       ecosystem: 'Ecosystem',
+      contributors: 'Contributors',
       docs: 'Docs',
       download: 'Download',
       switchLang: '中文',
