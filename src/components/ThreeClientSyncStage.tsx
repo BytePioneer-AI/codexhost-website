@@ -299,7 +299,7 @@ export function ThreeClientSyncStage({ locale }: ThreeClientSyncStageProps) {
       title: zh ? 'CodexHost 桌面端' : 'CodexHost Desktop',
       tag: zh ? '轻量' : 'Lightweight',
       desc: zh ? '独立低内存窗口，跨平台开箱即用' : 'Low-memory native window on any OS',
-      icon: <CodexHostLogo lightClassName="w-5 h-[22px]" darkClassName="w-6 h-6" />,
+      icon: <CodexHostLogo className="w-[22px] h-[22px]" />,
     },
     {
       title: 'Codex Desktop',

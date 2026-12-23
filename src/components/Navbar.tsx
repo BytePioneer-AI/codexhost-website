@@ -67,7 +67,7 @@ export function Navbar({
             }}
             className="flex items-center gap-2 text-ink font-display font-bold text-[15.5px] tracking-[-0.02em] shrink-0"
           >
-            <CodexHostLogo lightClassName="w-[21px] h-[24px]" darkClassName="w-6 h-6" />
+            <CodexHostLogo className="w-6 h-6" />
             <span>CodexHost</span>
           </a>
 

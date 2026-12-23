@@ -39,26 +39,18 @@ export function OsIcon({ os, className = 'w-4 h-4' }: { os: OsKey; className?: s
 }
 
 export function CodexHostLogo({
-  lightClassName = 'w-[21px] h-[24px]',
-  darkClassName = 'w-6 h-6',
+  className = 'w-6 h-6',
   alt = 'CodexHost',
 }: {
-  lightClassName?: string;
-  darkClassName?: string;
+  className?: string;
   alt?: string;
 }) {
   return (
-    <>
-      <img
-        src="/logo.svg"
-        alt={alt}
-        className={`shrink-0 object-contain dark:hidden ${lightClassName}`}
-      />
-      <img
-        src="/logo-dark.svg"
-        alt={alt}
-        className={`shrink-0 object-contain hidden dark:block ${darkClassName}`}
-      />
-    </>
+    <img
+      src="/app-icon.webp"
+      alt={alt}
+      decoding="async"
+      className={`shrink-0 object-contain drop-shadow-[0_1px_2px_rgba(11,22,35,0.18)] dark:drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)] ${className}`}
+    />
   );
 }

@@ -9,7 +9,7 @@ import {
   type OsKey,
   type ReleaseInfo,
 } from '../data/releases';
-import { CodexHostLogo, GitHubIcon, OsIcon } from '../components/Icons';
+import { GitHubIcon, OsIcon } from '../components/Icons';
 import { HeroShowcase } from '../components/HeroShowcase';
 import { ThreeClientSyncStage } from '../components/ThreeClientSyncStage';
 import { DelegationFlowStage } from '../components/DelegationFlowStage';
@@ -367,12 +367,6 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
         </div>
 
         <div className="relative z-10 art-text-halo max-w-[680px] mx-auto text-center space-y-4">
-          <div className="flex justify-center">
-            <div className="w-11 h-11 rounded-xl hero-pill-glass flex items-center justify-center">
-              <CodexHostLogo lightClassName="w-[22px] h-[25px]" darkClassName="w-7 h-7" />
-            </div>
-          </div>
-
           <div className="space-y-2">
             <h2 className="font-display text-[28px] sm:text-[36px] font-bold tracking-[-0.03em] leading-[1.15] text-ink [text-wrap:balance]">
               {t.bottomCta.title}

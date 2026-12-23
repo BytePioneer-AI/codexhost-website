@@ -44,7 +44,7 @@ export function Footer({
               }}
               className="inline-flex items-center gap-2.5 text-ink font-display font-bold text-[17px] tracking-[-0.025em]"
             >
-              <CodexHostLogo lightClassName="w-[23px] h-[26px]" darkClassName="w-7 h-7" />
+              <CodexHostLogo className="w-[26px] h-[26px]" />
               <span>CodexHost</span>
             </a>
 
