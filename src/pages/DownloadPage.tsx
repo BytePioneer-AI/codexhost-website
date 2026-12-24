@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { COPY, type Locale } from '../data/i18n';
 import {
+  GITHUB_RELEASES_URL,
+  GITHUB_REPO_URL,
   type ArchKey,
   type OsKey,
   type ReleaseInfo,
@@ -19,9 +21,10 @@ import {
 import {
   AndroidIcon,
   AppleIcon,
-  CodexHostLogo,
+  LinuxIcon,
   MobileDownloadQrSvg,
   OsIcon,
+  WindowsIcon,
 } from '../components/Icons';
 
 interface DownloadPageProps {
@@ -118,14 +121,24 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
     }));
   };
 
-  const desktopRows: Array<{ key: keyof typeof t.archLabels; label: string }> = [
-    { key: 'macos-arm64', label: `macOS · ${t.archLabels['macos-arm64']}` },
-    { key: 'macos-x64', label: `macOS · ${t.archLabels['macos-x64']}` },
-    { key: 'windows-x64', label: `Windows · ${t.archLabels['windows-x64']}` },
-    { key: 'windows-arm64', label: `Windows · ${t.archLabels['windows-arm64']}` },
-    { key: 'linux-x64', label: `Linux · ${t.archLabels['linux-x64']}` },
-    { key: 'linux-arm64', label: `Linux · ${t.archLabels['linux-arm64']}` },
+  const desktopRows: Array<{
+    key: keyof typeof t.allArchShort;
+    os: OsKey;
+    osLabel: string;
+    archLabel: string;
+  }> = [
+    { key: 'macos-arm64', os: 'macos', osLabel: 'macOS', archLabel: t.allArchShort['macos-arm64'] },
+    { key: 'macos-x64', os: 'macos', osLabel: 'macOS', archLabel: t.allArchShort['macos-x64'] },
+    { key: 'windows-x64', os: 'windows', osLabel: 'Windows', archLabel: t.allArchShort['windows-x64'] },
+    { key: 'windows-arm64', os: 'windows', osLabel: 'Windows', archLabel: t.allArchShort['windows-arm64'] },
+    { key: 'linux-x64', os: 'linux', osLabel: 'Linux', archLabel: t.allArchShort['linux-x64'] },
+    { key: 'linux-arm64', os: 'linux', osLabel: 'Linux', archLabel: t.allArchShort['linux-arm64'] },
   ];
+
+  const githubDirectUrl = (filename: string) =>
+    release.tag && release.tag !== 'Latest'
+      ? `${GITHUB_REPO_URL}/releases/download/${release.tag}/${filename}`
+      : `${GITHUB_RELEASES_URL}/latest/download/${filename}`;
 
   const androidAsset = release.assets.android;
   const steps = t.steps[selectedOs];
@@ -256,8 +269,8 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
 
               {/* Matched device confirmation when auto-detected; gentle tip only when uncertain */}
               {isMatchedCurrentDevice ? (
-                <div className="inline-flex items-center gap-2 text-[12.5px] text-ink-secondary">
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand-teal shrink-0" aria-hidden="true" />
+                <div className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-muted">
+                  <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
                   <span>
                     {t.detectedPrefix}
                     {t.archLabels[assetKey]}
@@ -314,67 +327,6 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
         </div>
       </section>
 
-      {/* All platforms direct download table */}
-      <section className="py-16 px-5 sm:px-6 border-t border-hairline">
-        <div className="max-w-[1120px] mx-auto space-y-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-ink">
-              {t.allTitle}
-            </h2>
-            <a
-              href={release.releaseUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-[13.5px] text-ink-secondary hover:text-ink transition-colors"
-            >
-              <span>
-                {release.tag} · {t.allChangelog}
-              </span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
-
-          <div className="rounded-[12px] border border-hairline overflow-x-auto bg-surface-card">
-            <table className="w-full text-left border-collapse text-[13.5px]">
-              <thead>
-                <tr className="border-b border-hairline bg-canvas-subtle text-[12px] text-ink-muted">
-                  <th className="py-3 px-4 font-medium">{t.tablePlatform}</th>
-                  <th className="py-3 px-4 font-medium">{t.tableFile}</th>
-                  <th className="py-3 px-4 font-medium">{t.tableSize}</th>
-                  <th className="py-3 px-4 font-medium text-right">{t.tableAction}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-hairline">
-                {desktopRows.map((row) => {
-                  const asset = release.assets[row.key];
-                  return (
-                    <tr key={row.key} className="hover:bg-canvas-subtle/70 transition-colors">
-                      <td className="py-3.5 px-4 font-medium text-ink whitespace-nowrap">
-                        {row.label}
-                      </td>
-                      <td className="py-3.5 px-4 font-mono text-[12.5px] text-ink-secondary whitespace-nowrap">
-                        {asset.filename}
-                      </td>
-                      <td className="py-3.5 px-4 font-mono text-[12.5px] text-ink-muted whitespace-nowrap">
-                        {asset.size}
-                      </td>
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <a
-                          href={asset.url}
-                          className="inline-flex items-center gap-1 font-medium text-ink underline underline-offset-4 hover:opacity-70 transition-opacity"
-                        >
-                          <span>{t.downloadAction}</span>
-                        </a>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
       {/* Mobile section (#mobile) */}
       <section id="mobile" className="py-16 px-5 sm:px-6 border-t border-hairline bg-canvas-subtle scroll-mt-14">
         <div className="max-w-[1120px] mx-auto space-y-6">
@@ -389,110 +341,242 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
             <p className="text-[14.5px] text-ink-secondary">{t.mobileSubtitle}</p>
           </div>
 
-          <div className="rounded-[14px] border border-hairline bg-surface-card overflow-hidden grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] divide-y lg:divide-y-0 lg:divide-x divide-hairline">
-            {/* Left: Native iOS & Android platform rows + desktop pairing guide */}
-            <div className="p-6 sm:p-8 flex flex-col justify-between gap-6">
-              <div className="space-y-4">
+          <div className="rounded-[14px] border border-hairline bg-surface-card overflow-hidden grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+            {/* Left: Clean app overview + flat direct links */}
+            <div className="p-6 sm:p-8 flex flex-col justify-between gap-5">
+              <div className="space-y-2">
                 <h3 className="text-[16px] font-semibold text-ink">{t.mobileAppsTitle}</h3>
-
-                <div className="divide-y divide-hairline rounded-[12px] border border-hairline bg-canvas-subtle/40 overflow-hidden">
-                  <a
-                    href="https://testflight.apple.com/join/9MjUuuSy"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex items-center justify-between gap-4 px-4 py-3.5 hover:bg-surface-muted/60 transition-colors"
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <span className="w-9 h-9 rounded-[9px] border border-hairline bg-surface-card flex items-center justify-center text-ink shrink-0">
-                        <AppleIcon className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-[14.5px] font-semibold text-ink">
-                          {t.mobileIosName}
-                        </div>
-                        <div className="text-[12.5px] text-ink-secondary truncate">
-                          {t.mobileIosMeta}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-[13px] font-medium text-ink shrink-0 group-hover:translate-x-0.5 transition-transform">
-                      <span>{t.mobileIosAction}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-ink-muted" />
-                    </span>
-                  </a>
-
-                  <a
-                    href={androidAsset.url}
-                    className="group flex items-center justify-between gap-4 px-4 py-3.5 hover:bg-surface-muted/60 transition-colors"
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <span className="w-9 h-9 rounded-[9px] border border-hairline bg-surface-card flex items-center justify-center text-ink shrink-0">
-                        <AndroidIcon className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[14.5px] font-semibold text-ink">
-                            {t.mobileAndroidName}
-                          </span>
-                          {androidAsset.size && (
-                            <span className="font-mono text-[11.5px] text-ink-muted">
-                              {androidAsset.size}
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[12.5px] text-ink-secondary truncate">
-                          {t.mobileAndroidMeta}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-[13px] font-medium text-ink shrink-0 group-hover:translate-y-0.5 transition-transform">
-                      <span>{t.mobileAndroidAction}</span>
-                      <Download className="w-3.5 h-3.5 text-ink-muted" />
-                    </span>
-                  </a>
-                </div>
+                <p className="text-[13.5px] leading-[1.6] text-ink-secondary">
+                  {t.mobilePairDesc}
+                </p>
               </div>
 
-              <div className="pt-4 border-t border-hairline space-y-1.5">
-                <div className="text-[13.5px] font-semibold text-ink">{t.mobilePairHeading}</div>
-                <p className="text-[13px] leading-[1.6] text-ink-secondary">{t.mobilePairDesc}</p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-[13.5px] font-medium text-ink">
+                <a
+                  href="https://testflight.apple.com/join/9MjUuuSy"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:opacity-75 transition-opacity"
+                >
+                  <AppleIcon className="w-3.5 h-3.5" />
+                  <span>{t.mobileIosName}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-ink-muted" />
+                </a>
+                <a
+                  href={androidAsset.url}
+                  className="inline-flex items-center gap-1.5 hover:opacity-75 transition-opacity"
+                >
+                  <AndroidIcon className="w-3.5 h-3.5" />
+                  <span>{t.mobileAndroidName}</span>
+                  {androidAsset.size && (
+                    <span className="font-mono text-[12px] font-normal text-ink-muted">
+                      · {androidAsset.size}
+                    </span>
+                  )}
+                  <Download className="w-3.5 h-3.5 text-ink-muted" />
+                </a>
               </div>
             </div>
 
-            {/* Right: CodexHost Branded QR Scan Station (EC-H QR with centered C mark) */}
-            <div className="p-6 sm:p-8 bg-canvas-subtle/50 flex flex-col items-center justify-center text-center gap-3.5">
-              <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-secondary">
-                <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
-                <span>{t.mobileQrBadge}</span>
-              </div>
-
+            {/* Right: Pure, unadorned QR code for chost.dev/m */}
+            <div className="p-6 sm:p-8 flex items-center gap-5">
               <a
                 href="/m"
-                className="relative w-[152px] h-[152px] rounded-[14px] bg-white p-3 border border-black/10 shadow-[0_6px_20px_rgba(11,22,35,0.08)] hover:scale-[1.015] transition-transform"
+                className="shrink-0 w-[112px] h-[112px] rounded-[10px] bg-white p-2 border border-black/10 hover:opacity-95 transition-opacity"
                 aria-label={t.mobileQrAriaLabel}
               >
                 <MobileDownloadQrSvg label={t.mobileQrAriaLabel} />
-                <span
-                  className="pointer-events-none absolute inset-0 flex items-center justify-center"
-                  aria-hidden="true"
-                >
-                  <span className="w-7 h-7 rounded-[7px] bg-white p-[2px] shadow-sm flex items-center justify-center">
-                    <CodexHostLogo className="w-full h-full" alt="" />
-                  </span>
-                </span>
               </a>
 
-              <div className="space-y-1">
-                <div className="text-[14.5px] font-semibold text-ink">{t.mobileQrCaption}</div>
-                <a
-                  href="/m"
-                  className="inline-block font-mono text-[13px] font-medium text-brand-teal hover:underline underline-offset-4"
-                >
-                  chost.dev/m
-                </a>
-                <p className="text-[12px] text-ink-muted pt-0.5">{t.mobileQrRouteHint}</p>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="text-[15px] font-semibold text-ink">{t.mobileQrCaption}</div>
+                <p className="text-[13.5px] leading-[1.6] text-ink-secondary">
+                  {t.mobileQrDescBefore}
+                  <a
+                    href="/m"
+                    className="font-mono text-[13px] text-ink underline underline-offset-4 decoration-hairline-strong hover:decoration-ink transition-colors"
+                  >
+                    chost.dev/m
+                  </a>
+                  {t.mobileQrDescAfter}
+                </p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* All files grouped download table (placed right below Mobile) */}
+      <section id="all-files" className="py-16 px-5 sm:px-6 border-t border-hairline bg-canvas scroll-mt-14">
+        <div className="max-w-[1120px] mx-auto space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-ink">
+              {t.allTitle}
+            </h2>
+            <div className="flex flex-wrap items-center gap-4 text-[13px] text-ink-secondary">
+              <a
+                href={release.releaseUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-0.5 hover:text-ink transition-colors"
+              >
+                <span>
+                  {release.tag} {t.allChangelog}
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
+              </a>
+              <a
+                href={GITHUB_RELEASES_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-0.5 hover:text-ink transition-colors"
+              >
+                <span>{t.allGithubRelease}</span>
+                <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
+              </a>
+            </div>
+          </div>
+
+          <div className="rounded-[12px] border border-hairline overflow-x-auto bg-surface-card">
+            <table className="w-full text-left border-collapse text-[13.5px]">
+              <tbody>
+                <tr className="border-b border-hairline bg-canvas-subtle/60">
+                  <td colSpan={5} className="py-2.5 px-5 text-[12px] font-medium text-ink-muted">
+                    {t.allGroupDesktop} · {release.tag}
+                  </td>
+                </tr>
+                {desktopRows.map((row) => {
+                  const asset = release.assets[row.key];
+                  return (
+                    <tr
+                      key={row.key}
+                      className="border-b border-hairline hover:bg-canvas-subtle/50 transition-colors"
+                    >
+                      <td className="py-3.5 pl-5 pr-3 font-medium text-ink whitespace-nowrap w-[150px]">
+                        <span className="inline-flex items-center gap-2.5">
+                          {row.os === 'macos' ? (
+                            <AppleIcon className="w-3.5 h-3.5 text-ink-secondary shrink-0" />
+                          ) : row.os === 'windows' ? (
+                            <WindowsIcon className="w-3.5 h-3.5 text-ink-secondary shrink-0" />
+                          ) : (
+                            <LinuxIcon className="w-3.5 h-3.5 text-ink-secondary shrink-0" />
+                          )}
+                          <span>{row.osLabel}</span>
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-3 text-ink-secondary whitespace-nowrap w-[160px]">
+                        {row.archLabel}
+                      </td>
+                      <td className="py-3.5 px-3 font-mono text-[12.5px] text-ink-muted whitespace-nowrap">
+                        {asset.filename}
+                      </td>
+                      <td className="py-3.5 px-3 font-mono text-[12.5px] text-ink-muted text-right whitespace-nowrap w-[90px]">
+                        {asset.size}
+                      </td>
+                      <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap w-[150px]">
+                        <span className="inline-flex items-center justify-end gap-4">
+                          <a
+                            href={githubDirectUrl(asset.filename)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[13px] text-ink-muted hover:text-ink transition-colors"
+                          >
+                            {t.allGithubMirror}
+                          </a>
+                          <a
+                            href={asset.url}
+                            className="inline-flex items-center gap-1 font-medium text-ink hover:opacity-70 transition-opacity"
+                          >
+                            <span>{t.downloadAction}</span>
+                            <Download className="w-3.5 h-3.5 text-ink-muted" />
+                          </a>
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+
+                <tr className="border-b border-hairline bg-canvas-subtle/60">
+                  <td colSpan={5} className="py-2.5 px-5 text-[12px] font-medium text-ink-muted">
+                    {t.allGroupMobile}
+                  </td>
+                </tr>
+                <tr className="border-b border-hairline hover:bg-canvas-subtle/50 transition-colors">
+                  <td className="py-3.5 pl-5 pr-3 font-medium text-ink whitespace-nowrap">
+                    <span className="inline-flex items-center gap-2.5">
+                      <AppleIcon className="w-3.5 h-3.5 text-ink-secondary shrink-0" />
+                      <span>{t.allIosLabel}</span>
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-3 text-ink-secondary whitespace-nowrap">
+                    {t.allIosRequirement}
+                  </td>
+                  <td className="py-3.5 px-3 font-mono text-[12.5px] text-ink-muted whitespace-nowrap">
+                    TestFlight
+                  </td>
+                  <td className="py-3.5 px-3 font-mono text-[12.5px] text-ink-muted text-right whitespace-nowrap" />
+                  <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
+                    <a
+                      href="https://testflight.apple.com/join/9MjUuuSy"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-ink hover:opacity-70 transition-opacity"
+                    >
+                      <span>{t.allIosJoinAction}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-ink-muted" />
+                    </a>
+                  </td>
+                </tr>
+                <tr className="hover:bg-canvas-subtle/50 transition-colors">
+                  <td className="py-3.5 pl-5 pr-3 font-medium text-ink whitespace-nowrap">
+                    <span className="inline-flex items-center gap-2.5">
+                      <AndroidIcon className="w-3.5 h-3.5 text-ink-secondary shrink-0" />
+                      <span>Android</span>
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-3 text-ink-secondary whitespace-nowrap">
+                    {t.allAndroidRequirement}
+                  </td>
+                  <td className="py-3.5 px-3 font-mono text-[12.5px] text-ink-muted whitespace-nowrap">
+                    {androidAsset.filename}
+                  </td>
+                  <td className="py-3.5 px-3 font-mono text-[12.5px] text-ink-muted text-right whitespace-nowrap">
+                    {androidAsset.size}
+                  </td>
+                  <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
+                    <span className="inline-flex items-center justify-end gap-4">
+                      <a
+                        href={githubDirectUrl(androidAsset.filename)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[13px] text-ink-muted hover:text-ink transition-colors"
+                      >
+                        {t.allGithubMirror}
+                      </a>
+                      <a
+                        href={androidAsset.url}
+                        className="inline-flex items-center gap-1 font-medium text-ink hover:opacity-70 transition-opacity"
+                      >
+                        <span>{t.downloadAction}</span>
+                        <Download className="w-3.5 h-3.5 text-ink-muted" />
+                      </a>
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-muted pt-0.5">
+            <span>{t.allFooterNote}</span>
+            <a
+              href={GITHUB_RELEASES_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-ink transition-colors"
+            >
+              {t.allHistoryLink}
+            </a>
           </div>
         </div>
       </section>
