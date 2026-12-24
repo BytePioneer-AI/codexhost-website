@@ -14,11 +14,11 @@ import {
 } from './data/i18n';
 import {
   detectVisitorOs,
+  detectVisitorOsAsync,
   fetchLiveRelease,
   getInitialRelease,
-  type ArchKey,
-  type OsKey,
   type ReleaseInfo,
+  type VisitorOsDetection,
 } from './data/releases';
 
 interface AppProps {
@@ -39,12 +39,14 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
   const [dark, setDark] = useState<boolean>(false);
   const [themeReady, setThemeReady] = useState<boolean>(false);
   const [release, setRelease] = useState<ReleaseInfo>(() => initialRelease ?? getInitialRelease());
-  const [visitorOs, setVisitorOs] = useState<{ os: OsKey; arch: ArchKey }>({
+  const [visitorOs, setVisitorOs] = useState<VisitorOsDetection>({
     os: 'macos',
     arch: 'arm64',
+    archDetected: false,
   });
 
   useEffect(() => {
+    let cancelled = false;
     let preferDark = document.documentElement.classList.contains('dark');
     try {
       const saved = localStorage.getItem('codexhost-theme');
@@ -61,12 +63,18 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
     setDark(preferDark);
     setThemeReady(true);
     setVisitorOs(detectVisitorOs());
+    void detectVisitorOsAsync().then((detected) => {
+      if (!cancelled) setVisitorOs(detected);
+    });
 
     const params = new URLSearchParams(window.location.search);
     const queryLang = params.get('lang');
     if (queryLang === 'en' || queryLang === 'zh') {
       setLocale(queryLang);
     }
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

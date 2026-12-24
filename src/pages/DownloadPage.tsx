@@ -14,13 +14,20 @@ import {
   type ArchKey,
   type OsKey,
   type ReleaseInfo,
+  type VisitorOsDetection,
 } from '../data/releases';
-import { OsIcon } from '../components/Icons';
+import {
+  AndroidIcon,
+  AppleIcon,
+  CodexHostLogo,
+  MobileDownloadQrSvg,
+  OsIcon,
+} from '../components/Icons';
 
 interface DownloadPageProps {
   locale: Locale;
   release: ReleaseInfo;
-  initialOs: { os: OsKey; arch: ArchKey };
+  initialOs: VisitorOsDetection;
 }
 
 function CopyableCommand({
@@ -73,6 +80,7 @@ function CopyableCommand({
 export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) {
   const t = COPY[locale].downloadPage;
   const userPickedOsRef = useRef(false);
+  const userPickedArchRef = useRef(false);
   const [selectedOs, setSelectedOs] = useState<OsKey>(initialOs.os);
   const [archByOs, setArchByOs] = useState<Record<OsKey, ArchKey>>({
     macos: initialOs.os === 'macos' ? initialOs.arch : 'arm64',
@@ -81,12 +89,15 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
   });
 
   useEffect(() => {
-    if (userPickedOsRef.current) return;
-    setSelectedOs(initialOs.os);
-    setArchByOs((prev) => ({
-      ...prev,
-      [initialOs.os]: initialOs.arch,
-    }));
+    if (!userPickedOsRef.current) {
+      setSelectedOs(initialOs.os);
+    }
+    if (!userPickedArchRef.current) {
+      setArchByOs((prev) => ({
+        ...prev,
+        [initialOs.os]: initialOs.arch,
+      }));
+    }
   }, [initialOs.os, initialOs.arch]);
 
   const currentArch = archByOs[selectedOs];
@@ -94,8 +105,13 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
   const currentAsset = release.assets[assetKey] || release.assets['macos-arm64'];
   const altArch: ArchKey = currentArch === 'arm64' ? 'x64' : 'arm64';
   const altLabel = t.switchArch[selectedOs][currentArch];
+  const isMatchedCurrentDevice =
+    Boolean(initialOs.archDetected) &&
+    selectedOs === initialOs.os &&
+    currentArch === initialOs.arch;
 
   const handleToggleArch = () => {
+    userPickedArchRef.current = true;
     setArchByOs((prev) => ({
       ...prev,
       [selectedOs]: altArch,
@@ -238,11 +254,21 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
                 </div>
               </div>
 
-              {/* Gentle chip/arch tip */}
-              <div className="rounded-lg bg-surface-muted px-3.5 py-2.5 flex items-start gap-2.5 text-[12.5px] leading-[1.55] text-ink-secondary">
-                <Info className="w-4 h-4 mt-0.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
-                <span>{t.tips[selectedOs]}</span>
-              </div>
+              {/* Matched device confirmation when auto-detected; gentle tip only when uncertain */}
+              {isMatchedCurrentDevice ? (
+                <div className="inline-flex items-center gap-2 text-[12.5px] text-ink-secondary">
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-teal shrink-0" aria-hidden="true" />
+                  <span>
+                    {t.detectedPrefix}
+                    {t.archLabels[assetKey]}
+                  </span>
+                </div>
+              ) : (
+                <div className="rounded-lg bg-surface-muted px-3.5 py-2.5 flex items-start gap-2.5 text-[12.5px] leading-[1.55] text-ink-secondary">
+                  <Info className="w-4 h-4 mt-0.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
+                  <span>{t.tips[selectedOs]}</span>
+                </div>
+              )}
             </div>
 
             {/* Right: 3-step install guide */}
@@ -363,54 +389,108 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
             <p className="text-[14.5px] text-ink-secondary">{t.mobileSubtitle}</p>
           </div>
 
-          <div className="rounded-[14px] border border-hairline bg-surface-card grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-hairline">
-            <div className="p-6 sm:p-7 flex flex-col justify-between gap-5">
-              <div className="space-y-2">
-                <h3 className="text-[17px] font-semibold text-ink">{t.androidTitle}</h3>
-                <p className="text-[14px] leading-[1.6] text-ink-secondary">{t.androidDesc}</p>
-                <p className="text-[12px] font-mono text-ink-muted pt-1">
-                  {androidAsset.filename} · {androidAsset.size}
-                </p>
+          <div className="rounded-[14px] border border-hairline bg-surface-card overflow-hidden grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+            {/* Left: Native iOS & Android platform rows + desktop pairing guide */}
+            <div className="p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="space-y-4">
+                <h3 className="text-[16px] font-semibold text-ink">{t.mobileAppsTitle}</h3>
+
+                <div className="divide-y divide-hairline rounded-[12px] border border-hairline bg-canvas-subtle/40 overflow-hidden">
+                  <a
+                    href="https://testflight.apple.com/join/9MjUuuSy"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group flex items-center justify-between gap-4 px-4 py-3.5 hover:bg-surface-muted/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <span className="w-9 h-9 rounded-[9px] border border-hairline bg-surface-card flex items-center justify-center text-ink shrink-0">
+                        <AppleIcon className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[14.5px] font-semibold text-ink">
+                          {t.mobileIosName}
+                        </div>
+                        <div className="text-[12.5px] text-ink-secondary truncate">
+                          {t.mobileIosMeta}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-[13px] font-medium text-ink shrink-0 group-hover:translate-x-0.5 transition-transform">
+                      <span>{t.mobileIosAction}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-ink-muted" />
+                    </span>
+                  </a>
+
+                  <a
+                    href={androidAsset.url}
+                    className="group flex items-center justify-between gap-4 px-4 py-3.5 hover:bg-surface-muted/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <span className="w-9 h-9 rounded-[9px] border border-hairline bg-surface-card flex items-center justify-center text-ink shrink-0">
+                        <AndroidIcon className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[14.5px] font-semibold text-ink">
+                            {t.mobileAndroidName}
+                          </span>
+                          {androidAsset.size && (
+                            <span className="font-mono text-[11.5px] text-ink-muted">
+                              {androidAsset.size}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[12.5px] text-ink-secondary truncate">
+                          {t.mobileAndroidMeta}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-[13px] font-medium text-ink shrink-0 group-hover:translate-y-0.5 transition-transform">
+                      <span>{t.mobileAndroidAction}</span>
+                      <Download className="w-3.5 h-3.5 text-ink-muted" />
+                    </span>
+                  </a>
+                </div>
               </div>
-              <div>
-                <a
-                  href={androidAsset.url}
-                  className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-cta text-cta-ink hover:bg-cta-hover text-[13.5px] font-medium transition-colors"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>{t.androidBtn}</span>
-                </a>
+
+              <div className="pt-4 border-t border-hairline space-y-1.5">
+                <div className="text-[13.5px] font-semibold text-ink">{t.mobilePairHeading}</div>
+                <p className="text-[13px] leading-[1.6] text-ink-secondary">{t.mobilePairDesc}</p>
               </div>
             </div>
 
-            <div className="p-6 sm:p-7 flex flex-col justify-between gap-5">
-              <div className="space-y-3">
-                <div className="space-y-2">
-                  <h3 className="text-[17px] font-semibold text-ink">{t.iosTitle}</h3>
-                  <p className="text-[14px] leading-[1.6] text-ink-secondary">{t.iosDesc}</p>
-                </div>
-                <ol className="space-y-2 text-[13px] text-ink-secondary pt-0.5">
-                  {t.iosSteps.map((step, i) => (
-                    <li key={step} className="flex items-start gap-2.5">
-                      <span className="w-5 h-5 rounded-full border border-hairline-strong bg-surface-muted font-mono text-[11.5px] text-ink flex items-center justify-center shrink-0 mt-0.5">
-                        {i + 1}
-                      </span>
-                      <span className="leading-[1.55]">{step}</span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="text-[12px] text-ink-muted pt-0.5">{t.iosWebFallback}</p>
+            {/* Right: CodexHost Branded QR Scan Station (EC-H QR with centered C mark) */}
+            <div className="p-6 sm:p-8 bg-canvas-subtle/50 flex flex-col items-center justify-center text-center gap-3.5">
+              <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-secondary">
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
+                <span>{t.mobileQrBadge}</span>
               </div>
-              <div>
-                <a
-                  href="https://testflight.apple.com/join/9MjUuuSy"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-cta text-cta-ink hover:bg-cta-hover text-[13.5px] font-medium transition-colors"
+
+              <a
+                href="/m"
+                className="relative w-[152px] h-[152px] rounded-[14px] bg-white p-3 border border-black/10 shadow-[0_6px_20px_rgba(11,22,35,0.08)] hover:scale-[1.015] transition-transform"
+                aria-label={t.mobileQrAriaLabel}
+              >
+                <MobileDownloadQrSvg label={t.mobileQrAriaLabel} />
+                <span
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                  aria-hidden="true"
                 >
-                  <span>{t.iosBtn}</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <span className="w-7 h-7 rounded-[7px] bg-white p-[2px] shadow-sm flex items-center justify-center">
+                    <CodexHostLogo className="w-full h-full" alt="" />
+                  </span>
+                </span>
+              </a>
+
+              <div className="space-y-1">
+                <div className="text-[14.5px] font-semibold text-ink">{t.mobileQrCaption}</div>
+                <a
+                  href="/m"
+                  className="inline-block font-mono text-[13px] font-medium text-brand-teal hover:underline underline-offset-4"
+                >
+                  chost.dev/m
                 </a>
+                <p className="text-[12px] text-ink-muted pt-0.5">{t.mobileQrRouteHint}</p>
               </div>
             </div>
           </div>
