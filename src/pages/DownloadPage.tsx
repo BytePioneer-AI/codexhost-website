@@ -187,7 +187,7 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
             </div>
           </div>
 
-          {/* Primary Kettu-style split download card (single-layer showcase-frame) */}
+          {/* Primary split download card (single-layer showcase-frame) */}
           <div className="mt-7 showcase-frame grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline overflow-hidden">
             {/* Left: Primary download action */}
             <div className="lg:col-span-5 p-6 sm:p-9 flex flex-col justify-between gap-7">
@@ -245,7 +245,7 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
               </div>
             </div>
 
-            {/* Right: 3-step install guide (wider column so quarantine command sits on 1 crisp line) */}
+            {/* Right: 3-step install guide */}
             <div className="lg:col-span-7 p-6 sm:p-7 space-y-5">
               <h3 className="text-[15.5px] font-semibold text-ink">{t.stepsHeading}</h3>
 
@@ -383,18 +383,35 @@ export function DownloadPage({ locale, release, initialOs }: DownloadPageProps) 
               </div>
             </div>
 
-            <div className="p-6 sm:p-7 space-y-3.5">
-              <h3 className="text-[17px] font-semibold text-ink">{t.iosTitle}</h3>
-              <ol className="space-y-2.5 text-[13.5px] text-ink-secondary">
-                {t.iosSteps.map((step, i) => (
-                  <li key={step} className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full border border-hairline-strong bg-surface-muted font-mono text-[12px] text-ink flex items-center justify-center shrink-0 mt-0.5">
-                      {i + 1}
-                    </span>
-                    <span className="leading-[1.55]">{step}</span>
-                  </li>
-                ))}
-              </ol>
+            <div className="p-6 sm:p-7 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="space-y-2">
+                  <h3 className="text-[17px] font-semibold text-ink">{t.iosTitle}</h3>
+                  <p className="text-[14px] leading-[1.6] text-ink-secondary">{t.iosDesc}</p>
+                </div>
+                <ol className="space-y-2 text-[13px] text-ink-secondary pt-0.5">
+                  {t.iosSteps.map((step, i) => (
+                    <li key={step} className="flex items-start gap-2.5">
+                      <span className="w-5 h-5 rounded-full border border-hairline-strong bg-surface-muted font-mono text-[11.5px] text-ink flex items-center justify-center shrink-0 mt-0.5">
+                        {i + 1}
+                      </span>
+                      <span className="leading-[1.55]">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="text-[12px] text-ink-muted pt-0.5">{t.iosWebFallback}</p>
+              </div>
+              <div>
+                <a
+                  href="https://testflight.apple.com/join/9MjUuuSy"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-cta text-cta-ink hover:bg-cta-hover text-[13.5px] font-medium transition-colors"
+                >
+                  <span>{t.iosBtn}</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+              </div>
             </div>
           </div>
         </div>

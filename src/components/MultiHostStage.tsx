@@ -613,7 +613,7 @@ export function MultiHostStage({ locale, onNavigate }: MultiHostStageProps) {
           }}
           className="inline-flex items-center gap-0.5 text-ink hover:opacity-70 transition-opacity font-medium"
         >
-          <span>{zh ? 'Android APK / iOS PWA' : 'Android APK / iOS PWA'}</span>
+          <span>{zh ? 'Android APK / iOS TestFlight' : 'Android APK / iOS TestFlight'}</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </a>
         <a
