@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>CodexHost · 账号服务维护中</title>
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+      :root {
+        --bg: #f8f8f7;
+        --surface: #ffffff;
+        --border: rgba(15, 23, 42, 0.09);
+        --text: #0f172a;
+        --muted: #475569;
+        --subtle: #64748b;
+        --pill-bg: rgba(15, 23, 42, 0.05);
+        --accent: #0f172a;
+        --accent-fg: #ffffff;
+        --dot: #d97706;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0a0b;
+          --surface: #121215;
+          --border: rgba(255, 255, 255, 0.1);
+          --text: #f8fafc;
+          --muted: #cbd5e1;
+          --subtle: #94a3b8;
+          --pill-bg: rgba(255, 255, 255, 0.07);
+          --accent: #f8fafc;
+          --accent-fg: #09090b;
+          --dot: #f59e0b;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+      }
+      .card {
+        width: 100%;
+        max-width: 480px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 32px 28px 26px;
+        box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 600;
+        font-size: 15px;
+        letter-spacing: -0.01em;
+      }
+      .brand img {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+      }
+      .lang-btn {
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--subtle);
+        border-radius: 999px;
+        padding: 5px 11px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease;
+      }
+      .lang-btn:hover {
+        color: var(--text);
+      }
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--pill-bg);
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--dot);
+        flex: none;
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        line-height: 1.32;
+        letter-spacing: -0.02em;
+        font-weight: 600;
+      }
+      p {
+        margin: 0 0 14px;
+        font-size: 14.5px;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+      .eta-box {
+        margin: 20px 0 22px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: var(--pill-bg);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .eta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        font-size: 13px;
+      }
+      .eta-label {
+        color: var(--subtle);
+      }
+      .eta-val {
+        color: var(--text);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: opacity 0.15s ease;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--accent-fg);
+        flex: 1 1 160px;
+      }
+      .btn-secondary {
+        background: transparent;
+        border-color: var(--border);
+        color: var(--text);
+        flex: 1 1 120px;
+      }
+      .btn:hover {
+        opacity: 0.88;
+      }
+      .note {
+        margin-top: 18px;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--subtle);
+      }
+      [data-lang="en"] {
+        display: none;
+      }
+      html[data-ui-lang="en"] [data-lang="zh"] {
+        display: none;
+      }
+      html[data-ui-lang="en"] [data-lang="en"] {
+        display: initial;
+      }
+      html[data-ui-lang="en"] .block[data-lang="en"] {
+        display: block;
+      }
+      .block[data-lang="zh"] {
+        display: block;
+      }
+      html[data-ui-lang="en"] .block[data-lang="zh"] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="topbar">
+        <a class="brand" href="https://chost.dev/">
+          <img src="/favicon-32.png" alt="CodexHost" />
+          <span>CodexHost</span>
+        </a>
+        <button class="lang-btn" id="langToggle" type="button">English</button>
+      </div>
+
+      <div class="status-pill">
+        <span class="dot" aria-hidden="true"></span>
+        <span data-lang="zh">账号服务临时维护中</span>
+        <span data-lang="en">Account Service Temporarily Unavailable</span>
+      </div>
+
+      <h1>
+        <span data-lang="zh">登录服务正在升级维护，很快恢复</span>
+        <span data-lang="en">Sign-in is temporarily paused for maintenance</span>
+      </h1>
+
+      <p class="block" data-lang="zh">
+        由于账号边缘服务请求配额临时达到上限，我们正在同步升级通信链路，服务将在数小时内自动恢复。
+      </p>
+      <p class="block" data-lang="en">
+        Our account edge service temporarily hit its daily request limit. We have already applied a
+        mitigation and service will automatically resume within a few hours.
+      </p>
+
+      <div class="eta-box">
+        <div class="eta-row">
+          <span class="eta-label">
+            <span data-lang="zh">预计自动恢复时间</span>
+            <span data-lang="en">Expected recovery</span>
+          </span>
+          <span class="eta-val">
+            <span data-lang="zh">次日 08:00 前（UTC+8）</span>
+            <span data-lang="en">Before 00:00 UTC</span>
+          </span>
+        </div>
+        <div class="eta-row">
+          <span class="eta-label">
+            <span data-lang="zh">不受影响的功能</span>
+            <span data-lang="en">Unaffected</span>
+          </span>
+          <span class="eta-val">
+            <span data-lang="zh">本地使用 · 已互联电脑 · 扫码直连</span>
+            <span data-lang="en">Local use · Paired hosts · Direct QR</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="https://chost.dev/">
+          <span data-lang="zh">返回 CodexHost 官网</span>
+          <span data-lang="en">Back to CodexHost</span>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/BytePioneer-AI/codex-host/issues">
+          <span data-lang="zh">反馈问题</span>
+          <span data-lang="en">Report an issue</span>
+        </a>
+      </div>
+
+      <p class="note block" data-lang="zh">
+        感谢你的耐心等待。已登录或已配对的电脑无需重新配置，恢复后登录即可继续使用。
+      </p>
+      <p class="note block" data-lang="en">
+        Thank you for your patience. Existing paired computers continue working normally and no
+        reconfiguration is required once sign-in resumes.
+      </p>
+    </main>
+
+    <script>
+      (function () {
+        const root = document.documentElement;
+        const btn = document.getElementById("langToggle");
+        function applyLang(lang) {
+          root.setAttribute("data-ui-lang", lang);
+          root.lang = lang === "en" ? "en" : "zh-CN";
+          document.title =
+            lang === "en"
+              ? "CodexHost · Account Service Maintenance"
+              : "CodexHost · 账号服务维护中";
+          btn.textContent = lang === "en" ? "中文" : "English";
+        }
+        const preferred = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+        applyLang(preferred);
+        btn.addEventListener("click", function () {
+          applyLang(root.getAttribute("data-ui-lang") === "en" ? "zh" : "en");
+        });
+      })();
+    </script>
+  </body>
+</html>
