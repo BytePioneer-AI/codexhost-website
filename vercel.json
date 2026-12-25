@@ -37,6 +37,14 @@
     {
       "source": "/en/contributors",
       "destination": "/api/page?route=/en/contributors"
+    },
+    {
+      "source": "/account",
+      "destination": "/api/page?route=/account"
+    },
+    {
+      "source": "/en/account",
+      "destination": "/api/page?route=/en/account"
     }
   ],
   "headers": [

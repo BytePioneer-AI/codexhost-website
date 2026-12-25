@@ -23,7 +23,9 @@ function normalizeRouteParam(req) {
     clean === '/download' ||
     clean === '/en/download' ||
     clean === '/contributors' ||
-    clean === '/en/contributors'
+    clean === '/en/contributors' ||
+    clean === '/account' ||
+    clean === '/en/account'
   ) {
     return clean;
   }

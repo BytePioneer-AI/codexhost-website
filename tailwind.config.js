@@ -1,7 +1,15 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
-  content: ['./index.html', './download/index.html', './src/**/*.{ts,tsx}'],
+  content: [
+    './index.html',
+    './download/index.html',
+    './account/index.html',
+    './en/index.html',
+    './en/download/index.html',
+    './en/account/index.html',
+    './src/**/*.{ts,tsx}',
+  ],
   theme: {
     extend: {
       fontFamily: {

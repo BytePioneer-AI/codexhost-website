@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import {
+  buildAccountLoginUrl,
+  computeUserInitials,
+  type WebSessionState,
+} from '../data/account';
 import { buildRoutePath, COPY, type Locale, type PageKey } from '../data/i18n';
 import { GITHUB_REPO_URL } from '../data/releases';
 import { CodexHostLogo, GitHubIcon } from './Icons';
@@ -13,6 +18,7 @@ interface NavbarProps {
   currentPath: string;
   currentPage: PageKey;
   onNavigate: (path: string) => void;
+  session: WebSessionState;
 }
 
 export function Navbar({
@@ -23,14 +29,17 @@ export function Navbar({
   starsLabel,
   currentPage,
   onNavigate,
+  session,
 }: NavbarProps) {
   const t = COPY[locale].nav;
   const isDownload = currentPage === 'download';
   const isContributors = currentPage === 'contributors';
-  const isSubpage = isDownload || isContributors;
+  const isAccount = currentPage === 'account';
+  const isSubpage = isDownload || isContributors || isAccount;
   const homeHref = buildRoutePath('home', locale);
   const downloadHref = buildRoutePath('download', locale);
   const contributorsHref = buildRoutePath('contributors', locale);
+  const accountHref = buildRoutePath('account', locale);
   const otherLocale: Locale = locale === 'zh' ? 'en' : 'zh';
   const otherLocaleHref = buildRoutePath(currentPage, otherLocale);
   const [scrolled, setScrolled] = useState(false);
@@ -170,6 +179,41 @@ export function Navbar({
             <GitHubIcon className="w-4 h-4" />
             <span className="tabular-nums">{starsLabel}</span>
           </a>
+
+          {session.status === 'signed-in' && session.user ? (
+            <a
+              href={accountHref}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(accountHref);
+              }}
+              aria-label={t.account}
+              title={session.user.displayName}
+              className={`inline-flex items-center justify-center w-8 h-8 rounded-full overflow-hidden border text-[12px] font-semibold transition-all shrink-0 ${
+                isAccount
+                  ? 'border-ink ring-2 ring-ink/15 bg-surface-muted text-ink'
+                  : 'border-hairline-strong bg-surface-muted text-ink hover:border-ink/40'
+              }`}
+            >
+              {session.user.avatarUrl && /^https?:\/\//i.test(session.user.avatarUrl) ? (
+                <img
+                  src={session.user.avatarUrl}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                computeUserInitials(session.user.displayName, session.user.email)
+              )}
+            </a>
+          ) : session.status === 'signed-out' ? (
+            <a
+              href={buildAccountLoginUrl(locale)}
+              className="text-[13px] font-medium text-ink-secondary hover:text-ink transition-colors px-1.5 py-1 whitespace-nowrap"
+            >
+              {t.signIn}
+            </a>
+          ) : null}
 
           <a
             href={downloadHref}

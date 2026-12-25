@@ -1,5 +1,5 @@
 export type Locale = 'zh' | 'en';
-export type PageKey = 'home' | 'download' | 'contributors';
+export type PageKey = 'home' | 'download' | 'contributors' | 'account';
 
 export function parseRoute(pathname: string): { page: PageKey; pathLocale: Locale | null } {
   const clean = pathname.replace(/\/+$/, '') || '/';
@@ -8,6 +8,8 @@ export function parseRoute(pathname: string): { page: PageKey; pathLocale: Local
   if (clean.startsWith('/download')) return { page: 'download', pathLocale: null };
   if (clean.startsWith('/en/contributors')) return { page: 'contributors', pathLocale: 'en' };
   if (clean.startsWith('/contributors')) return { page: 'contributors', pathLocale: null };
+  if (clean.startsWith('/en/account')) return { page: 'account', pathLocale: 'en' };
+  if (clean.startsWith('/account')) return { page: 'account', pathLocale: null };
   return { page: 'home', pathLocale: null };
 }
 
@@ -15,10 +17,12 @@ export function buildRoutePath(page: PageKey, locale: Locale): string {
   if (locale === 'en') {
     if (page === 'download') return '/en/download';
     if (page === 'contributors') return '/en/contributors';
+    if (page === 'account') return '/en/account';
     return '/en';
   }
   if (page === 'download') return '/download';
   if (page === 'contributors') return '/contributors';
+  if (page === 'account') return '/account';
   return '/';
 }
 
@@ -27,11 +31,13 @@ export const PAGE_TITLES: Record<Locale, Record<PageKey, string>> = {
     home: 'CodexHost — Codex 级界面体验，真正好用的多 Agent 协作工作台',
     download: '下载 CodexHost — macOS · Windows · Linux · Android',
     contributors: '贡献者 — CodexHost 开源社区',
+    account: '账号控制台 — CodexHost',
   },
   en: {
     home: 'CodexHost — Codex-Grade Interface for Multi-Agent Collaboration',
     download: 'Download CodexHost — macOS · Windows · Linux · Android',
     contributors: 'Contributors — CodexHost Open-Source Community',
+    account: 'Account — CodexHost',
   },
 };
 
@@ -59,6 +65,8 @@ export const COPY = {
       contributors: '贡献者',
       docs: '文档',
       download: '下载',
+      signIn: '登录',
+      account: '账号',
       switchLang: 'English',
     },
     hero: {
@@ -301,6 +309,8 @@ export const COPY = {
       contributors: 'Contributors',
       docs: 'Docs',
       download: 'Download',
+      signIn: 'Sign in',
+      account: 'Account',
       switchLang: '中文',
     },
     hero: {

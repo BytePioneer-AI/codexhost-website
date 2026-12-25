@@ -5,6 +5,8 @@ import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { DownloadPage } from './pages/DownloadPage';
 import { ContributorsPage } from './pages/ContributorsPage';
+import { AccountPage } from './pages/AccountPage';
+import { fetchWebSession, type WebSessionState } from './data/account';
 import {
   buildRoutePath,
   PAGE_TITLES,
@@ -44,6 +46,34 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
     arch: 'arm64',
     archDetected: false,
   });
+  const [session, setSession] = useState<WebSessionState>({
+    status: 'loading',
+    user: null,
+    isAdmin: false,
+    csrfToken: '',
+  });
+
+  const refreshSession = useCallback(async () => {
+    try {
+      const res = await fetchWebSession();
+      if (res.authenticated && res.user) {
+        setSession({
+          status: 'signed-in',
+          user: res.user,
+          isAdmin: Boolean(res.isAdmin),
+          csrfToken: res.csrfToken || '',
+        });
+      } else {
+        setSession({ status: 'signed-out', user: null, isAdmin: false, csrfToken: '' });
+      }
+    } catch {
+      setSession({ status: 'signed-out', user: null, isAdmin: false, csrfToken: '' });
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshSession();
+  }, [refreshSession]);
 
   useEffect(() => {
     let cancelled = false;
@@ -274,6 +304,7 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
         currentPath={currentPath}
         currentPage={page}
         onNavigate={navigate}
+        session={session}
       />
 
       <div className="flex-1">
@@ -281,6 +312,12 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
           <DownloadPage locale={locale} release={release} initialOs={visitorOs} />
         ) : page === 'contributors' ? (
           <ContributorsPage locale={locale} dark={dark} release={release} />
+        ) : page === 'account' ? (
+          <AccountPage
+            locale={locale}
+            onNavigate={navigate}
+            onSessionChange={() => void refreshSession()}
+          />
         ) : (
           <HomePage
             locale={locale}
