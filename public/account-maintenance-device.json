@@ -1,0 +1,8 @@
+{
+  "deviceCode": "maintenance_notice",
+  "userCode": "MAINT-0800",
+  "verificationUri": "https://chost.dev/account-maintenance",
+  "verificationUriComplete": "https://chost.dev/account-maintenance",
+  "expiresIn": 15,
+  "interval": 60
+}
