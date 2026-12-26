@@ -5,11 +5,12 @@ import { FLAGSHIP_AGENTS } from '../data/agents';
 import {
   GITHUB_DOCS_URL,
   GITHUB_REPO_URL,
+  TELEGRAM_GROUP_URL,
   type ArchKey,
   type OsKey,
   type ReleaseInfo,
 } from '../data/releases';
-import { GitHubIcon, OsIcon } from '../components/Icons';
+import { GitHubIcon, OsIcon, TelegramIcon } from '../components/Icons';
 import { HeroShowcase } from '../components/HeroShowcase';
 import { ThreeClientSyncStage } from '../components/ThreeClientSyncStage';
 import { DelegationFlowStage } from '../components/DelegationFlowStage';
@@ -303,8 +304,17 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
                     className="text-brand-teal hover:underline underline-offset-4"
                   >
                     技术文档
+                  </a>
+                  ，加入{' '}
+                  <a
+                    href={TELEGRAM_GROUP_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-brand-teal hover:underline underline-offset-4"
+                  >
+                    Telegram 群
                   </a>{' '}
-                  或加入{' '}
+                  或{' '}
                   <button
                     type="button"
                     onClick={() => setQrOpen(true)}
@@ -324,8 +334,25 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
                     className="text-brand-teal hover:underline underline-offset-4"
                   >
                     docs
+                  </a>
+                  , or join{' '}
+                  <a
+                    href={TELEGRAM_GROUP_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-brand-teal hover:underline underline-offset-4"
+                  >
+                    Telegram
                   </a>{' '}
-                  or join the community.
+                  or the{' '}
+                  <button
+                    type="button"
+                    onClick={() => setQrOpen(true)}
+                    className="text-brand-teal hover:underline underline-offset-4 cursor-pointer"
+                  >
+                    WeChat group
+                  </button>
+                  .
                 </>
               )}
             </p>
@@ -409,6 +436,16 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
               <span>{t.community.githubLink}</span>
             </a>
             <span className="text-ink-muted/50" aria-hidden="true">/</span>
+            <a
+              href={TELEGRAM_GROUP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-ink transition-colors"
+            >
+              <TelegramIcon className="w-3.5 h-3.5 text-[#26A5E4]" />
+              <span>{t.community.telegramTitle}</span>
+            </a>
+            <span className="text-ink-muted/50" aria-hidden="true">/</span>
             <button
               type="button"
               onClick={() => setQrOpen(true)}
@@ -447,13 +484,13 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="rounded-xl border border-hairline bg-white p-3 inline-block">
+            <div className="rounded-xl overflow-hidden border border-hairline bg-[#191919] inline-block">
               <img
                 src="/wechat-contact-qrcode.jpg"
                 alt={t.community.wechatTitle}
                 width={220}
-                height={220}
-                className="w-[220px] h-[220px] object-contain"
+                height={334}
+                className="w-[220px] h-auto max-h-[340px] block"
               />
             </div>
             <p className="text-[13px] leading-[1.55] text-ink-secondary">

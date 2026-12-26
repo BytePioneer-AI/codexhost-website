@@ -25,6 +25,7 @@ export declare const GITHUB_REPO_URL: string;
 export declare const GITHUB_RELEASES_URL: string;
 export declare const GITHUB_LATEST_RELEASE_PAGE_URL: string;
 export declare const GITHUB_DOCS_URL: string;
+export declare const TELEGRAM_GROUP_URL: string;
 export declare const CDN_BASE_URL: string;
 export declare const LATEST_RELEASE_API_URL: string;
 export declare const CNB_MANIFEST_URL: string;

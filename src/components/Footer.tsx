@@ -4,9 +4,10 @@ import {
   GITHUB_DOCS_URL,
   GITHUB_RELEASES_URL,
   GITHUB_REPO_URL,
+  TELEGRAM_GROUP_URL,
   type ReleaseInfo,
 } from '../data/releases';
-import { CodexHostLogo, GitHubIcon } from './Icons';
+import { CodexHostLogo, GitHubIcon, TelegramIcon } from './Icons';
 
 interface FooterProps {
   locale: Locale;
@@ -72,6 +73,15 @@ export function Footer({
                 className="w-9 h-9 rounded-[10px] hero-pill-glass flex items-center justify-center text-ink-secondary hover:text-ink transition-colors"
               >
                 <GitHubIcon className="w-4 h-4" />
+              </a>
+              <a
+                href={TELEGRAM_GROUP_URL}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={zh ? 'Telegram 群' : 'Telegram'}
+                className="w-9 h-9 rounded-[10px] hero-pill-glass flex items-center justify-center text-[#26A5E4] hover:text-ink transition-colors"
+              >
+                <TelegramIcon className="w-4 h-4" />
               </a>
               {onOpenWechat && (
                 <button
@@ -177,6 +187,17 @@ export function Footer({
                   className="inline-flex items-center gap-1 hover:text-ink transition-colors"
                 >
                   <span>GitHub</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={TELEGRAM_GROUP_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-ink transition-colors"
+                >
+                  <span>{zh ? 'Telegram 群' : 'Telegram'}</span>
                   <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
                 </a>
               </li>

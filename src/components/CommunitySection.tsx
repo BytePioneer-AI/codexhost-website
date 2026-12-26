@@ -1,8 +1,8 @@
 import { ArrowRight, ArrowUpRight, MessageSquare } from 'lucide-react';
 import { buildRoutePath, type Locale } from '../data/i18n';
 import { BUNDLED_CONTRIBUTORS_DATA } from '../data/contributors-snapshot';
-import { GITHUB_DOCS_URL, GITHUB_REPO_URL } from '../data/releases';
-import { GitHubIcon } from './Icons';
+import { GITHUB_DOCS_URL, GITHUB_REPO_URL, TELEGRAM_GROUP_URL } from '../data/releases';
+import { GitHubIcon, TelegramIcon } from './Icons';
 
 interface Contributor {
   login: string;
@@ -89,6 +89,16 @@ export function CommunitySection({ locale, starsLabel, onOpenWechat, onNavigate 
               <GitHubIcon className="w-4 h-4 shrink-0" />
               <span>{zh ? '在 GitHub 上 Star' : 'Star on GitHub'}</span>
               <span className="opacity-65 tabular-nums font-normal">{starsLabel}</span>
+            </a>
+
+            <a
+              href={TELEGRAM_GROUP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-[10px] hero-pill-glass text-[13.5px] font-medium text-ink transition-all"
+            >
+              <TelegramIcon className="w-4 h-4 text-[#26A5E4] shrink-0" />
+              <span>{zh ? 'Telegram 群' : 'Telegram'}</span>
             </a>
 
             <button

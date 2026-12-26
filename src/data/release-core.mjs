@@ -4,6 +4,7 @@ export const GITHUB_REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 export const GITHUB_RELEASES_URL = `${GITHUB_REPO_URL}/releases`;
 export const GITHUB_LATEST_RELEASE_PAGE_URL = `${GITHUB_RELEASES_URL}/latest`;
 export const GITHUB_DOCS_URL = `${GITHUB_REPO_URL}/tree/main/docs`;
+export const TELEGRAM_GROUP_URL = 'https://t.me/codexhost_ai';
 
 /**
  * Counting and region-aware 302 download gateway (`ext-stats.chost.dev/dl/<tag|latest>/<asset>`).
