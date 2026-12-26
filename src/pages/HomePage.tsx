@@ -484,13 +484,13 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="rounded-xl overflow-hidden border border-hairline bg-[#191919] inline-block">
+            <div className="rounded-xl overflow-hidden border border-hairline bg-[#1e1e1f] inline-block">
               <img
                 src="/wechat-contact-qrcode.jpg"
                 alt={t.community.wechatTitle}
-                width={220}
-                height={334}
-                className="w-[220px] h-auto max-h-[340px] block"
+                width={250}
+                height={372}
+                className="w-[250px] h-auto max-h-[380px] block"
               />
             </div>
             <p className="text-[13px] leading-[1.55] text-ink-secondary">
