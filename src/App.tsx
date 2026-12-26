@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { X } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { TelegramIcon } from './components/Icons';
 import { HomePage } from './pages/HomePage';
 import { DownloadPage } from './pages/DownloadPage';
 import { ContributorsPage } from './pages/ContributorsPage';
@@ -9,6 +11,7 @@ import { AccountPage } from './pages/AccountPage';
 import { fetchWebSession, type WebSessionState } from './data/account';
 import {
   buildRoutePath,
+  COPY,
   PAGE_TITLES,
   parseRoute,
   type Locale,
@@ -19,6 +22,7 @@ import {
   detectVisitorOsAsync,
   fetchLiveRelease,
   getInitialRelease,
+  TELEGRAM_GROUP_URL,
   type ReleaseInfo,
   type VisitorOsDetection,
 } from './data/releases';
@@ -40,6 +44,7 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
   );
   const [dark, setDark] = useState<boolean>(false);
   const [themeReady, setThemeReady] = useState<boolean>(false);
+  const [qrOpen, setQrOpen] = useState<boolean>(false);
   const [release, setRelease] = useState<ReleaseInfo>(() => initialRelease ?? getInitialRelease());
   const [visitorOs, setVisitorOs] = useState<VisitorOsDetection>({
     os: 'macos',
@@ -292,6 +297,16 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
   }, [locale, page]);
 
   const currentPath = buildRoutePath(page, locale);
+  const communityCopy = COPY[locale].community;
+
+  useEffect(() => {
+    if (!qrOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setQrOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [qrOpen]);
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
@@ -324,6 +339,7 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
             release={release}
             visitorOs={visitorOs}
             onNavigate={navigate}
+            onOpenWechat={() => setQrOpen(true)}
           />
         )}
       </div>
@@ -333,7 +349,60 @@ export function App({ initialPathname, initialLocale, initialRelease }: AppProps
         release={release}
         onNavigate={navigate}
         onToggleLocale={handleToggleLocale}
+        onOpenWechat={() => setQrOpen(true)}
       />
+
+      {qrOpen && (
+        <div
+          className="modal-backdrop-in fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-5"
+          role="dialog"
+          aria-modal="true"
+          aria-label={communityCopy.wechatModalTitle}
+          onClick={() => setQrOpen(false)}
+        >
+          <div
+            className="modal-panel-in w-full max-w-[348px] rounded-[16px] bg-surface-card border border-hairline-strong p-6 text-center space-y-4 shadow-hero-window"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-[15.5px] font-semibold text-ink">
+                {communityCopy.wechatModalTitle}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setQrOpen(false)}
+                aria-label={communityCopy.close}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="rounded-xl overflow-hidden border border-hairline bg-[#1e1e1f] inline-block">
+              <img
+                src="/wechat-contact-qrcode.jpg"
+                alt={communityCopy.wechatTitle}
+                width={250}
+                height={372}
+                className="w-[250px] h-auto max-h-[380px] block"
+              />
+            </div>
+            <p className="text-[13px] leading-[1.55] text-ink-secondary">
+              {communityCopy.wechatModalDesc}
+            </p>
+            <div className="pt-1 border-t border-hairline flex items-center justify-center">
+              <a
+                href={TELEGRAM_GROUP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#26A5E4] hover:underline underline-offset-4"
+              >
+                <TelegramIcon className="w-3.5 h-3.5" />
+                <span>{locale === 'zh' ? '也可直接加入 Telegram 群 (@codexhost_ai)' : 'Or join Telegram (@codexhost_ai)'}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

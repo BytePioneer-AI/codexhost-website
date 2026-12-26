@@ -1,4 +1,4 @@
-import { ArrowUpRight, Globe, MessageSquare } from 'lucide-react';
+import { ArrowUpRight, Globe } from 'lucide-react';
 import { buildRoutePath, COPY, type Locale } from '../data/i18n';
 import {
   GITHUB_DOCS_URL,
@@ -7,7 +7,7 @@ import {
   TELEGRAM_GROUP_URL,
   type ReleaseInfo,
 } from '../data/releases';
-import { CodexHostLogo, GitHubIcon, TelegramIcon } from './Icons';
+import { CodexHostLogo, GitHubIcon, TelegramIcon, WeChatIcon } from './Icons';
 
 interface FooterProps {
   locale: Locale;
@@ -88,9 +88,9 @@ export function Footer({
                   type="button"
                   onClick={onOpenWechat}
                   aria-label={zh ? '微信交流群' : 'WeChat Group'}
-                  className="w-9 h-9 rounded-[10px] hero-pill-glass flex items-center justify-center text-brand-teal hover:text-ink transition-colors cursor-pointer"
+                  className="w-9 h-9 rounded-[10px] hero-pill-glass flex items-center justify-center text-[#07C160] hover:text-ink transition-colors cursor-pointer"
                 >
-                  <MessageSquare className="w-4 h-4" strokeWidth={1.9} />
+                  <WeChatIcon className="w-4 h-4" />
                 </button>
               )}
             </div>
@@ -201,6 +201,17 @@ export function Footer({
                   <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
                 </a>
               </li>
+              {onOpenWechat && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenWechat}
+                    className="hover:text-ink transition-colors cursor-pointer"
+                  >
+                    {zh ? '微信交流群' : 'WeChat Group'}
+                  </button>
+                </li>
+              )}
               <li>
                 <a
                   href={contributorsHref}

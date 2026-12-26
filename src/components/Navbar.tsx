@@ -114,6 +114,13 @@ export function Navbar({
             >
               {t.contributors}
             </a>
+            <a
+              href={`${homeHref}#community`}
+              onClick={(e) => handleAnchor(e, '#community')}
+              className="hover:text-ink transition-colors"
+            >
+              {t.community}
+            </a>
           </nav>
         </div>
 

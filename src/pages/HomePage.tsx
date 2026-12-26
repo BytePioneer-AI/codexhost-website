@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { ChevronRight, MessageSquare, X } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { buildRoutePath, COPY, type Locale } from '../data/i18n';
 import { FLAGSHIP_AGENTS } from '../data/agents';
 import {
@@ -10,7 +9,7 @@ import {
   type OsKey,
   type ReleaseInfo,
 } from '../data/releases';
-import { GitHubIcon, OsIcon, TelegramIcon } from '../components/Icons';
+import { GitHubIcon, OsIcon, TelegramIcon, WeChatIcon } from '../components/Icons';
 import { HeroShowcase } from '../components/HeroShowcase';
 import { ThreeClientSyncStage } from '../components/ThreeClientSyncStage';
 import { DelegationFlowStage } from '../components/DelegationFlowStage';
@@ -23,21 +22,12 @@ interface HomePageProps {
   release: ReleaseInfo;
   visitorOs: { os: OsKey; arch: ArchKey };
   onNavigate: (path: string) => void;
+  onOpenWechat: () => void;
 }
 
-export function HomePage({ locale, release, visitorOs, onNavigate }: HomePageProps) {
+export function HomePage({ locale, release, visitorOs, onNavigate, onOpenWechat }: HomePageProps) {
   const t = COPY[locale];
   const zh = locale === 'zh';
-  const [qrOpen, setQrOpen] = useState(false);
-
-  useEffect(() => {
-    if (!qrOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setQrOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [qrOpen]);
 
   const primaryDownloadLabel = t.hero.downloadOs[visitorOs.os];
   const downloadHref = buildRoutePath('download', locale);
@@ -281,7 +271,7 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
       <CommunitySection
         locale={locale}
         starsLabel={release.starsLabel}
-        onOpenWechat={() => setQrOpen(true)}
+        onOpenWechat={onOpenWechat}
         onNavigate={onNavigate}
       />
 
@@ -317,7 +307,7 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
                   或{' '}
                   <button
                     type="button"
-                    onClick={() => setQrOpen(true)}
+                    onClick={onOpenWechat}
                     className="text-brand-teal hover:underline underline-offset-4 cursor-pointer"
                   >
                     微信交流群
@@ -347,7 +337,7 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
                   or the{' '}
                   <button
                     type="button"
-                    onClick={() => setQrOpen(true)}
+                    onClick={onOpenWechat}
                     className="text-brand-teal hover:underline underline-offset-4 cursor-pointer"
                   >
                     WeChat group
@@ -448,57 +438,15 @@ export function HomePage({ locale, release, visitorOs, onNavigate }: HomePagePro
             <span className="text-ink-muted/50" aria-hidden="true">/</span>
             <button
               type="button"
-              onClick={() => setQrOpen(true)}
+              onClick={onOpenWechat}
               className="inline-flex items-center gap-1.5 hover:text-ink transition-colors cursor-pointer"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-brand-teal" />
+              <WeChatIcon className="w-3.5 h-3.5 text-[#07C160]" />
               <span>{t.community.wechatTitle}</span>
             </button>
           </div>
         </div>
       </section>
-
-      {/* Minimal QR Modal with soft backdrop & scale entrance */}
-      {qrOpen && (
-        <div
-          className="modal-backdrop-in fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-5"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t.community.wechatModalTitle}
-          onClick={() => setQrOpen(false)}
-        >
-          <div
-            className="modal-panel-in w-full max-w-[340px] rounded-[16px] bg-surface-card border border-hairline-strong p-6 text-center space-y-4 shadow-hero-window"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-[15.5px] font-semibold text-ink">
-                {t.community.wechatModalTitle}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setQrOpen(false)}
-                aria-label={t.community.close}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="rounded-xl overflow-hidden border border-hairline bg-[#1e1e1f] inline-block">
-              <img
-                src="/wechat-contact-qrcode.jpg"
-                alt={t.community.wechatTitle}
-                width={250}
-                height={372}
-                className="w-[250px] h-auto max-h-[380px] block"
-              />
-            </div>
-            <p className="text-[13px] leading-[1.55] text-ink-secondary">
-              {t.community.wechatModalDesc}
-            </p>
-          </div>
-        </div>
-      )}
     </main>
   );
 }
