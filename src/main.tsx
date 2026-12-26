@@ -1,7 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
+import { inject } from '@vercel/analytics';
 import './index.css';
 import { App } from './App';
+
+inject({ framework: 'vite' });
 
 const rootEl = document.getElementById('root')!;
 const app = (
